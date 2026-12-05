@@ -68,6 +68,7 @@ A user file with a new name adds a new language. See doc 11.
 | `linter_conditions` | `plugins/linting.lua` | `{ eslint_d = function(buf) return ... end }` |
 | `theme` | `core/themes.lua` | `"kanagawa-dragon"` (doc 05) |
 | `highlights` | `core/themes.lua` | `{ Normal = { bg = "#111111" } }` (doc 05) |
+| `health` | `core/health.lua` | `function(h) h.ok("...") end`, extra `:checkhealth core` checks |
 | `semantic_tokens` | `plugins/lsp.lua` | `false`: no LSP recolouring after the server has loaded (C# default) |
 
 ## Change a language's settings
@@ -260,7 +261,7 @@ Each language can register a debugger with an optional `dap` function. The share
 | Language | Debugger (Mason package) | How to start |
 |---|---|---|
 | Go | Delve (`delve`), via `nvim-dap-go` | `<leader>dc`, choose **Debug** |
-| Rust | `codelldb` | `<leader>dc`, runs `cargo build` in the background, then asks for `target/debug/<binary>` |
+| Rust | `codelldb` | `<leader>dc`, runs `cargo build` in the background, then runs the binary it built (asks which one if there are several) |
 | C# | `netcoredbg` | `<leader>dc`, runs `dotnet build` in the background, then runs the newest project's app host (`.exe`) if it has one, else its `.dll` (asks if none found). The working directory is the program's folder |
 | Java | `java-debug-adapter` + `java-test` (via jdtls) | `<leader>dc`, pick the main class from the list |
 

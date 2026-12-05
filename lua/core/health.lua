@@ -130,6 +130,13 @@ local function languages_check()
       end
     end
 
+    if lang.health then
+      local ok, err = pcall(lang.health, h)
+      if not ok then
+        h.error(("%s: health function failed: %s"):format(name, err))
+      end
+    end
+
     for _, parser in ipairs(lang.treesitter or {}) do
       local has_parser = #vim.api.nvim_get_runtime_file("parser/" .. parser .. ".*", false) > 0
       if not has_parser then

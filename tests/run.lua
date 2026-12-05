@@ -301,6 +301,27 @@ test(":checkhealth core runs to completion", function()
   vim.cmd("bwipeout!")
 end)
 
+test("cargo_executables: bin artifacts only", function()
+  local lines = {
+    vim.json.encode({ reason = "compiler-artifact", executable = vim.NIL, target = { kind = { "lib" } } }),
+    vim.json.encode({
+      reason = "compiler-artifact",
+      executable = "/t/debug/app",
+      profile = { test = false },
+      target = { kind = { "bin" } },
+    }),
+    vim.json.encode({
+      reason = "compiler-artifact",
+      executable = "/t/debug/deps/app-123",
+      profile = { test = true },
+      target = { kind = { "bin" } },
+    }),
+    vim.json.encode({ reason = "build-finished", success = true }),
+    "not json",
+  }
+  eq(require("core.dap").cargo_executables(table.concat(lines, "\n")), { "/t/debug/app" })
+end)
+
 test("dap build helper: success resolves, failure aborts", function()
   require("lazy").load({ plugins = { "nvim-dap" } })
   local dap = require("dap")

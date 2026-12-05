@@ -26,7 +26,50 @@ return {
 
   tools = { "rust-analyzer", "codelldb" },
 
-  -- Debugging: <leader>dc builds with cargo (in the background), then asks for the binary.
+  -- :checkhealth core. On Windows, the default (MSVC) toolchain links with Microsoft's
+  -- link.exe from the Visual Studio C++ build tools. Without them cargo silently uses any
+  -- other link.exe on PATH (e.g. MSYS2/Git's coreutils `link`) and every build fails.
+  -- The GNU toolchain needs no Visual Studio: it ships its own MinGW linker.
+  -- Linux and macOS link with the system cc (gcc/clang) and need no check.
+  health = function(h)
+    if not require("core.util").is_windows or vim.fn.executable("rustup") == 0 then
+      return
+    end
+    local res = vim.system({ "rustup", "show", "active-toolchain" }, { text = true }):wait(5000)
+    local toolchain = vim.trim(res.stdout or "")
+    if not toolchain:find("msvc", 1, true) then
+      return
+    end
+    local vswhere = vim.fs.joinpath(
+      os.getenv("ProgramFiles(x86)") or "C:/Program Files (x86)",
+      "Microsoft Visual Studio/Installer/vswhere.exe"
+    )
+    local found = vim.fn.executable(vswhere) == 1
+      and vim.trim(vim
+          .system({
+            vswhere,
+            "-products",
+            "*",
+            "-requires",
+            "Microsoft.VisualStudio.Component.VC.Tools.x86.x64",
+            "-property",
+            "installationPath",
+          }, { text = true })
+          :wait(5000).stdout or "")
+        ~= ""
+    if found then
+      h.ok("MSVC C++ build tools found (linker for " .. toolchain:match("^%S+") .. ")")
+    else
+      h.error("toolchain " .. toolchain:match("^%S+") .. " needs the MSVC C++ build tools; cargo can't link", {
+        "Use the GNU toolchain (no Visual Studio needed, it ships its own linker):",
+        "  rustup default stable-x86_64-pc-windows-gnu",
+        "or install the Visual Studio C++ build tools:",
+        '  winget install Microsoft.VisualStudio.2022.BuildTools --override "--add Microsoft.VisualStudio.Workload.VCTools --includeRecommended --passive"',
+      })
+    end
+  end,
+
+  -- Debugging: <leader>dc builds with cargo (in the background), then runs the built binary.
   dap = function()
     local dap = require("dap")
     dap.adapters.codelldb = {
@@ -39,9 +82,20 @@ return {
         name = "Launch (cargo build first)",
         type = "codelldb",
         request = "launch",
-        program = require("core.dap").build_then({ "cargo", "build" }, function(done)
-          require("core.dap").ask_path("Path to executable: ", vim.fn.getcwd() .. "/target/debug/", done)
-        end),
+        -- Builds in the background, then runs the binary cargo built (asks when the
+        -- workspace has several, and for a path when none was found).
+        program = require("core.dap").build_then(
+          { "cargo", "build", "--message-format=json-render-diagnostics" },
+          function(done, res)
+            local exes = require("core.dap").cargo_executables(res.stdout)
+            if #exes == 1 then
+              return done(exes[1])
+            elseif #exes > 1 then
+              return vim.ui.select(exes, { prompt = "Binary to debug" }, done)
+            end
+            require("core.dap").ask_path("Path to executable: ", vim.fn.getcwd() .. "/target/debug/", done)
+          end
+        ),
         cwd = "${workspaceFolder}",
         stopOnEntry = false,
       },
