@@ -60,7 +60,7 @@ jobs:
           version: ${{ matrix.nvim }}
 
       - name: Cache plugins
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: data
           key: plugins-${{ runner.os }}-${{ matrix.nvim }}-${{ hashFiles('config/nvim/lazy-lock.json') }}
