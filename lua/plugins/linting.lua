@@ -33,6 +33,14 @@ return {
         -- Function-style linters are resolved by nvim-lint itself.
         local names = vim.tbl_filter(function(name)
           local linter = lint.linters[name]
+          if linter == nil then
+            require("core.util").notify_once(
+              "lint:" .. name,
+              ("nvim-lint has no linter %q (check `linters` in the language file)"):format(name),
+              vim.log.levels.WARN
+            )
+            return false
+          end
           local cmd = type(linter) == "table" and linter.cmd
           if type(cmd) == "function" then
             cmd = cmd()

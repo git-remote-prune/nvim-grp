@@ -12,6 +12,13 @@ versioning: see [docs/12-development.md](docs/12-development.md#releases-release
 
 ### Fixed
 
+- Go debugging on Windows: nvim-dap-go now runs Mason's `dlv.exe` directly. Before, a bare
+  `dlv` skipped Mason's `.cmd` wrapper and ran any older `dlv.exe` on PATH (for example
+  from `go install`), which may not support the installed Go version.
+- Go: opening a `.go` file raised "Linter with name `golangci_lint` not available".
+  The nvim-lint name is `golangcilint`. Its "code doesn't compile" exit code (7) is now
+  ignored, because gopls already reports those errors. An unknown linter name now gives a
+  warning instead of an error, and a test checks every linter and formatter name.
 - Treesitter: a parser whose query files had gone missing produced no highlighting, and
   nvim-treesitter never reinstalled them. These are now reinstalled at startup, and
   `:checkhealth core` reports a parser that has no highlight queries.

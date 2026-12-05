@@ -153,6 +153,26 @@ test("languages: tool lists and filetype maps", function()
   eq(languages.formatters_by_ft().typescript, { "biome" })
 end)
 
+test("every linter and formatter name exists in nvim-lint / conform", function()
+  require("lazy").load({ plugins = { "nvim-lint", "conform.nvim" } })
+  local lint, conform = require("lint"), require("conform")
+  local bad = {}
+  for _, n in ipairs(languages.available()) do
+    local spec = require("languages." .. n)
+    for _, l in ipairs(spec.linters or {}) do
+      if lint.linters[l] == nil then
+        table.insert(bad, n .. ": linter " .. l)
+      end
+    end
+    for _, f in ipairs(spec.formatters or {}) do
+      if conform.get_formatter_config(f) == nil then
+        table.insert(bad, n .. ": formatter " .. f)
+      end
+    end
+  end
+  eq(bad, {}, "unknown names")
+end)
+
 test("linter conditions filter linters", function()
   local path = tmpfile("lint.go", "package main")
   vim.cmd.edit(path)
