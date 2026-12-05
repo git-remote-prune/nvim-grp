@@ -1,0 +1,68 @@
+# Weekly: update every plugin, run the full test suite against the new versions, and
+# open (or refresh) a pull request with the new lazy-lock.json if everything passes.
+# Note: PRs opened with GITHUB_TOKEN don't trigger other workflows, which is why the
+# tests run here, before the PR is created.
+name: Update plugins
+
+on:
+  schedule:
+    - cron: "0 6 * * 1" # Mondays 06:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+        working-directory: config/nvim
+    env:
+      XDG_CONFIG_HOME: ${{ github.workspace }}/config
+      XDG_DATA_HOME: ${{ github.workspace }}/data
+      XDG_STATE_HOME: ${{ github.workspace }}/state
+      XDG_CACHE_HOME: ${{ github.workspace }}/cache
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: config/nvim
+
+      - uses: rhysd/action-setup-vim@v1
+        with:
+          neovim: true
+          version: stable
+
+      - name: Update plugins
+        run: nvim --headless "+Lazy! update" +qa
+
+      - name: Show changes
+        id: diff
+        run: |
+          git diff --stat lazy-lock.json
+          {
+            echo "body<<EOF"
+            echo '```diff'
+            git diff lazy-lock.json
+            echo '```'
+            echo "EOF"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Run tests against the updated plugins
+        run: tests/run.sh
+
+      - uses: peter-evans/create-pull-request@v7
+        with:
+          path: config/nvim
+          branch: chore/update-plugins
+          commit-message: "chore: update plugins"
+          title: "chore: update plugins"
+          body: |
+            Weekly plugin update. The full test suite passed on Linux with these versions.
+
+            ${{ steps.diff.outputs.body }}
+          add-paths: lazy-lock.json
+          delete-branch: true
