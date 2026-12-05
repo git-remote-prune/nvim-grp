@@ -54,7 +54,7 @@ jobs:
       - name: Run tests against the updated plugins
         run: bash tests/run.sh
 
-      - uses: peter-evans/create-pull-request@v7
+      - uses: peter-evans/create-pull-request@v8
         with:
           path: config/nvim
           branch: chore/update-plugins
