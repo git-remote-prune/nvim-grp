@@ -21,6 +21,8 @@
 --   setup              function(bufnr) run on FileType for this language (optional)
 --   dap                function() registers the debug adapter + launch configs (optional)
 --   format_on_save     false = never format this language on save (default: true)
+--   semantic_tokens    false = ignore the LSP's semantic highlighting and keep the
+--                      treesitter colours (default: true)
 --   theme              colorscheme while editing this language, e.g. "kanagawa-dragon"
 --                      or { name = "catppuccin", variant = "latte" } (see docs/05)
 --   highlights         { [group] = hl } or function() -> table: highlight overrides for
@@ -31,6 +33,7 @@
 
 return {
   format_on_save = true,
+  semantic_tokens = true,
   options = {
     tabstop = 2,
     shiftwidth = 2,

@@ -28,6 +28,7 @@ return {
   plugins = {},                                           -- extra lazy specs (optional)
   setup = nil,                                            -- function(bufnr) (optional)
   format_on_save = true,                                  -- false = never format this language
+  semantic_tokens = true,                                 -- false = keep treesitter colours, ignore LSP's
 }
 ```
 
@@ -67,6 +68,7 @@ A user file with a new name adds a new language. See doc 11.
 | `linter_conditions` | `plugins/linting.lua` | `{ eslint_d = function(buf) return ... end }` |
 | `theme` | `core/themes.lua` | `"kanagawa-dragon"` (doc 05) |
 | `highlights` | `core/themes.lua` | `{ Normal = { bg = "#111111" } }` (doc 05) |
+| `semantic_tokens` | `plugins/lsp.lua` | `false`: no LSP recolouring after the server has loaded (C# default) |
 
 ## Change a language's settings
 
@@ -259,7 +261,7 @@ Each language can register a debugger with an optional `dap` function. The share
 |---|---|---|
 | Go | Delve (`delve`), via `nvim-dap-go` | `<leader>dc`, choose **Debug** |
 | Rust | `codelldb` | `<leader>dc`, runs `cargo build` in the background, then asks for `target/debug/<binary>` |
-| C# | `netcoredbg` | `<leader>dc`, runs `dotnet build` in the background, then runs the newest project `.dll` (asks if none found) |
+| C# | `netcoredbg` | `<leader>dc`, runs `dotnet build` in the background, then runs the newest project's app host (`.exe`) if it has one, else its `.dll` (asks if none found). The working directory is the program's folder |
 | Java | `java-debug-adapter` + `java-test` (via jdtls) | `<leader>dc`, pick the main class from the list |
 
 To add a debugger for a new language, add a `dap` function to its file that sets

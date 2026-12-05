@@ -13,7 +13,21 @@ return {
       local languages = require("languages")
       if require("core.settings").treesitter.auto_install then
         if vim.fn.executable("tree-sitter") == 1 then
-          ts.install(languages.treesitter_parsers())
+          local parsers = languages.treesitter_parsers()
+          ts.install(parsers)
+          -- A parser whose query files went missing (e.g. its query link was removed) counts
+          -- as installed, so ts.install() skips it and the language gets no highlighting.
+          -- Reinstall those.
+          local query_dir = vim.fn.stdpath("data") .. "/site/queries/"
+          local plugin_queries = require("lazy.core.config").plugins["nvim-treesitter"].dir .. "/runtime/queries/"
+          local broken = vim.tbl_filter(function(lang)
+            return vim.list_contains(ts.get_installed("parsers"), lang)
+              and vim.uv.fs_stat(plugin_queries .. lang) ~= nil
+              and vim.uv.fs_stat(query_dir .. lang) == nil
+          end, parsers)
+          if #broken > 0 then
+            ts.install(broken, { force = true })
+          end
         else
           require("core.util").notify_once(
             "ts-cli",

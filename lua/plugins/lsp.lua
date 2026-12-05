@@ -59,6 +59,16 @@ return {
           local buf = ev.buf
           local client = vim.lsp.get_client_by_id(ev.data.client_id)
 
+          -- semantic_tokens = false in the language: keep the treesitter colours
+          local lang = languages.for_filetype(vim.bo[buf].filetype)
+          if lang and lang.semantic_tokens == false then
+            if vim.lsp.semantic_tokens.enable then -- Neovim 0.12+
+              vim.lsp.semantic_tokens.enable(false, { bufnr = buf, client_id = ev.data.client_id })
+            else
+              vim.lsp.semantic_tokens.stop(buf, ev.data.client_id)
+            end
+          end
+
           local function map(mode, lhs, rhs, desc)
             vim.keymap.set(mode, lhs, rhs, { buffer = buf, desc = "LSP: " .. desc })
           end

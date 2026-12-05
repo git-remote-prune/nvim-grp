@@ -130,6 +130,19 @@ local function languages_check()
       end
     end
 
+    for _, parser in ipairs(lang.treesitter or {}) do
+      local has_parser = #vim.api.nvim_get_runtime_file("parser/" .. parser .. ".*", false) > 0
+      if not has_parser then
+        h.warn(("treesitter parser %q not installed (no syntax highlighting)"):format(parser), {
+          ":TSInstall " .. parser,
+        })
+      elseif #vim.treesitter.query.get_files(parser, "highlights") == 0 then
+        h.error(("treesitter parser %q has no highlight queries (no syntax highlighting)"):format(parser), {
+          "Restart Neovim (missing queries are reinstalled at startup) or :TSInstall! " .. parser,
+        })
+      end
+    end
+
     for server in pairs(lang.servers or {}) do
       local cmd = languages.server_cmd(server)
       if not cmd then

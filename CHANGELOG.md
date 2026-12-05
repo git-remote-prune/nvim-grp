@@ -5,6 +5,23 @@ versioning: see [docs/12-development.md](docs/12-development.md#releases-release
 
 ## [Unreleased]
 
+### Added
+
+- Language key `semantic_tokens` (default `true`). Set it to `false` to keep the treesitter
+  colours and ignore the LSP server's semantic highlighting.
+
+### Fixed
+
+- Treesitter: a parser whose query files had gone missing produced no highlighting, and
+  nvim-treesitter never reinstalled them. These are now reinstalled at startup, and
+  `:checkhealth core` reports a parser that has no highlight queries.
+- C#: highlighting no longer changes colour several seconds after opening a file. csharp-ls
+  sent its semantic highlights only once the whole solution had loaded. C# now uses
+  `semantic_tokens = false`.
+- C# debugging: launch the project's app host (`.exe`) instead of `dotnet <project>.dll`.
+  Running the `.dll` failed for self-contained apps (WinUI, or any project with a
+  `RuntimeIdentifier`). The working directory is now the program's folder.
+
 ## [0.1.0] - 2026-12-05
 
 First release.
