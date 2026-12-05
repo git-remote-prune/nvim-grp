@@ -86,6 +86,8 @@ local function validate(name, lang)
     vim.validate("dap", lang.dap, "function", true)
     vim.validate("highlights", lang.highlights, { "table", "function" }, true)
     vim.validate("theme", lang.theme, { "string", "table" }, true)
+    vim.validate("format_on_save", lang.format_on_save, "boolean", true)
+    vim.validate("semantic_tokens", lang.semantic_tokens, "boolean", true)
   end)
   if ok and #lang.filetypes == 0 then
     ok, err = false, "filetypes: expected a non-empty list"

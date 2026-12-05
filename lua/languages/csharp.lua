@@ -7,6 +7,11 @@ return {
   requires = { "dotnet" }, -- must be on PATH for Mason to install the tools
   options = { tabstop = 4, shiftwidth = 4, softtabstop = 4, expandtab = true },
   treesitter = { "c_sharp" },
+  -- csharp-ls sends semantic highlighting only after the whole solution has loaded
+  -- (seconds on big projects), and then recolours the buffer. Its colours add little over
+  -- treesitter, so keep treesitter's. Set `semantic_tokens = true` in
+  -- lua/user/languages/csharp.lua to get them back.
+  semantic_tokens = false,
 
   servers = {
     csharp_language_server = {
@@ -34,7 +39,8 @@ return {
 
   tools = { "csharp-language-server", "csharpier", "netcoredbg" },
 
-  -- Debugging: <leader>dc builds with dotnet (in the background), then runs the newest .dll
+  -- Debugging: <leader>dc builds with dotnet (in the background), then runs the newest
+  -- project's app host (Winlight.exe / ./App), falling back to its .dll
   dap = function()
     local dap = require("dap")
     -- Use the real binary inside Mason's package, not the bin/ shim: on Windows that's a
@@ -49,6 +55,14 @@ return {
       type = "executable",
       command = exe,
       args = { "--interpreter=vscode" },
+      -- Run from the program's folder (as when the .exe is started directly) unless a config sets cwd
+      enrich_config = function(config, on_config)
+        if not config.cwd and type(config.program) == "string" then
+          config = vim.deepcopy(config)
+          config.cwd = vim.fn.fnamemodify(config.program, ":h")
+        end
+        on_config(config)
+      end,
     }
     dap.configurations.cs = {
       {
@@ -74,11 +88,17 @@ return {
             end
           end
           if best then
+            -- Prefer the app host next to the dll. netcoredbg runs a .dll as `dotnet x.dll`,
+            -- which fails for self-contained apps (WinUI, anything with a RuntimeIdentifier)
+            -- and gives desktop apps dotnet.exe as their process, so resources aren't found.
+            local apphost = best:gsub("%.dll$", require("core.util").is_windows and ".exe" or "")
+            if vim.fn.executable(apphost) == 1 then
+              best = apphost
+            end
             return done(vim.fn.fnamemodify(best, ":p"))
           end
           require("core.dap").ask_path("Path to dll: ", vim.fn.getcwd() .. "/", done)
         end),
-        cwd = "${workspaceFolder}",
         stopAtEntry = false,
       },
     }
