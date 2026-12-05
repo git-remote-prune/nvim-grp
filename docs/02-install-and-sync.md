@@ -12,7 +12,7 @@ Install these once per machine. Only install the language toolchains you use.
 | git | plugin install | your package manager |
 | ripgrep (`rg`) | live grep in Telescope | `apt install ripgrep` / `brew install ripgrep` / `winget install BurntSushi.ripgrep.MSVC` |
 | fd | fast file finding | `apt install fd-find` (binary is `fdfind`; symlink to `fd`) / `brew install fd` / `winget install sharkdp.fd` |
-| make + C compiler | telescope-fzf-native, treesitter parsers | `build-essential` (Linux/WSL), Xcode CLT (macOS), MSVC or MSYS2 (Windows) |
+| make + C compiler | telescope-fzf-native, treesitter parsers | `build-essential` (Linux/WSL), Xcode CLT (macOS), MSYS2 gcc/clang, `winget install zig.zig`, or MSVC (Windows): any of `cc`, `gcc`, `clang`, `zig`, `cl` |
 | tree-sitter CLI | compiles treesitter parsers | `npm i -g tree-sitter-cli` or `cargo install tree-sitter-cli` |
 | Node.js + npm | many LSPs and formatters | https://nodejs.org |
 | Nerd Font | icons in explorer and statusline | https://www.nerdfonts.com (set it in your terminal) |
@@ -23,7 +23,7 @@ Install these once per machine. Only install the language toolchains you use.
 | Language | Toolchain | Notes |
 |---|---|---|
 | Go | https://go.dev/dl | Mason installs gopls, gofumpt, goimports, golangci-lint, delve |
-| Rust | https://rustup.rs | rustfmt comes with rustup; rust-analyzer comes from Mason |
+| Rust | https://rustup.rs | rustfmt comes with rustup; rust-analyzer comes from Mason. **Windows:** rustup's default `msvc` toolchain needs the Visual Studio C++ build tools to link. To avoid Visual Studio, use the GNU toolchain, which ships its own linker: `rustup default stable-x86_64-pc-windows-gnu` |
 | Java | JDK 17+ (set `JAVA_HOME`) | jdtls needs a JDK; Mason installs jdtls |
 | C# | .NET SDK | https://dotnet.microsoft.com/download; csharp-ls and csharpier come from Mason |
 | TypeScript / JavaScript | Node.js | prettier and eslint_d come from Mason |

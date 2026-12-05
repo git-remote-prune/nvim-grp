@@ -7,11 +7,18 @@ versioning: see [docs/12-development.md](docs/12-development.md#releases-release
 
 ### Added
 
+- Language key `health`: a function that adds checks to `:checkhealth core`. Rust uses it
+  on Windows to report an MSVC toolchain whose C++ build tools (linker) are missing. Its
+  advice recommends the GNU toolchain, which doesn't need Visual Studio.
+- Rust debugging runs the binary that `cargo build` produced. It asks only when the
+  workspace builds several binaries, and asks for a path only when it finds none.
+
 - Language key `semantic_tokens` (default `true`). Set it to `false` to keep the treesitter
   colours and ignore the LSP server's semantic highlighting.
 
 ### Fixed
 
+- Debug builds that fail now show only the compiler's error output in the notification.
 - Go debugging on Windows: nvim-dap-go now runs Mason's `dlv.exe` directly. Before, a bare
   `dlv` skipped Mason's `.cmd` wrapper and ran any older `dlv.exe` on PATH (for example
   from `go install`), which may not support the installed Go version.

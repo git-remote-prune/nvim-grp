@@ -20,6 +20,7 @@
 --   plugins            list of lazy.nvim specs, loaded on this language's filetypes
 --   setup              function(bufnr) run on FileType for this language (optional)
 --   dap                function() registers the debug adapter + launch configs (optional)
+--   health             function(h) extra :checkhealth core checks; `h` is vim.health
 --   format_on_save     false = never format this language on save (default: true)
 --   semantic_tokens    false = ignore the LSP's semantic highlighting and keep the
 --                      treesitter colours (default: true)

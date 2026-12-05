@@ -84,6 +84,7 @@ local function validate(name, lang)
     end
     vim.validate("setup", lang.setup, "function", true)
     vim.validate("dap", lang.dap, "function", true)
+    vim.validate("health", lang.health, "function", true)
     vim.validate("highlights", lang.highlights, { "table", "function" }, true)
     vim.validate("theme", lang.theme, { "string", "table" }, true)
     vim.validate("format_on_save", lang.format_on_save, "boolean", true)
