@@ -52,7 +52,7 @@ jobs:
           } >> "$GITHUB_OUTPUT"
 
       - name: Run tests against the updated plugins
-        run: tests/run.sh
+        run: bash tests/run.sh
 
       - uses: peter-evans/create-pull-request@v7
         with:

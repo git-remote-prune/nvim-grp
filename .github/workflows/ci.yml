@@ -69,7 +69,7 @@ jobs:
         run: nvim --headless "+Lazy! restore" +qa
 
       - name: Run tests
-        run: tests/run.sh
+        run: bash tests/run.sh
 
       - name: Test log
         if: always()
