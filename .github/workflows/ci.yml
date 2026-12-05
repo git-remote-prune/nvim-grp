@@ -1,0 +1,76 @@
+# Format check + headless test suite on Linux, macOS and Windows.
+# The repo is checked out AS the Neovim config (XDG_CONFIG_HOME/nvim), with isolated
+# data/state/cache dirs, so the test sees exactly what a user's machine would.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  workflow_call: # used by release.yml and update-plugins.yml
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  format:
+    name: stylua
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: JohnnyMorganz/stylua-action@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          version: latest
+          args: --check .
+
+  test:
+    name: test (${{ matrix.os }}, nvim ${{ matrix.nvim }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        nvim: [stable]
+        include:
+          # Early warning for upcoming Neovim changes; doesn't block merges
+          - os: ubuntu-latest
+            nvim: nightly
+    runs-on: ${{ matrix.os }}
+    continue-on-error: ${{ matrix.nvim == 'nightly' }}
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+        working-directory: config/nvim
+    env:
+      XDG_CONFIG_HOME: ${{ github.workspace }}/config
+      XDG_DATA_HOME: ${{ github.workspace }}/data
+      XDG_STATE_HOME: ${{ github.workspace }}/state
+      XDG_CACHE_HOME: ${{ github.workspace }}/cache
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: config/nvim
+
+      - uses: rhysd/action-setup-vim@v1
+        with:
+          neovim: true
+          version: ${{ matrix.nvim }}
+
+      - name: Cache plugins
+        uses: actions/cache@v4
+        with:
+          path: data
+          key: plugins-${{ runner.os }}-${{ matrix.nvim }}-${{ hashFiles('config/nvim/lazy-lock.json') }}
+
+      - name: Install plugins at lockfile versions
+        run: nvim --headless "+Lazy! restore" +qa
+
+      - name: Run tests
+        run: tests/run.sh
+
+      - name: Test log
+        if: always()
+        run: cat tests/last-run.log || true

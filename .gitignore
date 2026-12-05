@@ -1,0 +1,16 @@
+# Personal settings, overrides and plugins (see docs/11-customizing.md).
+# Templates live in examples/user/. If you keep your own fork and want your
+# personal layer in git, delete this line.
+lua/user/
+
+# Neovim / editor leftovers
+*.log
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+.luarc.json
+.claude/
+
+# Test output
+tests/last-run.log
