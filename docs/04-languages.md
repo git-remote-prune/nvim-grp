@@ -20,7 +20,7 @@ return {
 
   formatters = { "goimports", "gofumpt" },                -- conform.nvim, run in order
   formatter_opts = {},                                    -- optional conform overrides
-  linters = { "golangci_lint" },                          -- nvim-lint
+  linters = { "golangcilint" },                          -- nvim-lint
   linter_opts = {},                                       -- optional nvim-lint overrides
 
   tools = { "gopls", "goimports", "gofumpt", "golangci-lint", "delve" }, -- Mason packages
