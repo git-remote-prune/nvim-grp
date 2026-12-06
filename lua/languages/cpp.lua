@@ -23,12 +23,8 @@ return {
   -- Debugging: <leader>dc asks for the built executable (build it first with your build system)
   dap = function()
     local dap = require("dap")
-    dap.adapters.codelldb = dap.adapters.codelldb
-      or {
-        type = "server",
-        port = "${port}",
-        executable = { command = vim.fn.exepath("codelldb"), args = { "--port", "${port}" } },
-      }
+    local helpers = require("core.dap")
+    dap.adapters.codelldb = dap.adapters.codelldb or helpers.server_adapter(helpers.codelldb(), { "--port", "${port}" })
     local config = {
       {
         name = "Launch executable",

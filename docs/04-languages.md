@@ -264,6 +264,13 @@ Each language can register a debugger with an optional `dap` function. The share
 | Rust | `codelldb` | `<leader>dc`, runs `cargo build` in the background, then runs the binary it built (asks which one if there are several) |
 | C# | `netcoredbg` | `<leader>dc`, runs `dotnet build` in the background, then runs the newest project's app host (`.exe`) if it has one, else its `.dll` (asks if none found). The working directory is the program's folder |
 | Java | `java-debug-adapter` + `java-test` (via jdtls) | `<leader>dc`, pick the main class from the list |
+| TypeScript / JavaScript / React | `js-debug-adapter` (VS Code's js-debug) | `<leader>dc`, then pick one: **Run npm script** (choose `dev`, `start`, ...; output in a terminal split), **Debug in Chrome / Edge** (start the dev server first; asks for the URL, default `http://localhost:5173`), **Run current file** (Node 22.18+ runs `.ts` directly), or **Attach to node process** |
+
+A React app is usually debugged with two sessions: **Run npm script → dev** starts the dev
+server (and debugs its Node side), then **Debug in Chrome** opens the app, and your
+breakpoints in `.tsx` files work through the source maps. The project's `node_modules`
+must come from an `npm install` on the same OS that runs Neovim. A `node_modules`
+installed from WSL or Docker has no Windows `.cmd` launchers, so `npm run` fails on Windows.
 
 To add a debugger for a new language, add a `dap` function to its file that sets
 `dap.adapters.<name>` and `dap.configurations.<filetype>`, and list its Mason package in `tools`.

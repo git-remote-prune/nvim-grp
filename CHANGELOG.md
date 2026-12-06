@@ -7,6 +7,11 @@ versioning: see [docs/12-development.md](docs/12-development.md#releases-release
 
 ### Added
 
+- TypeScript / JavaScript / React debugging with `js-debug-adapter`. It can run an npm
+  script (e.g. `dev`), debug the app in Chrome or Edge, run the current file with Node, or
+  attach to a Node process. Shared helper `core.dap.prompt` asks for a configuration
+  value when a session starts.
+
 - Language key `health`: a function that adds checks to `:checkhealth core`. Rust uses it
   on Windows to report an MSVC toolchain whose C++ build tools (linker) are missing. Its
   advice recommends the GNU toolchain, which doesn't need Visual Studio.
@@ -18,6 +23,10 @@ versioning: see [docs/12-development.md](docs/12-development.md#releases-release
 
 ### Fixed
 
+- Windows: debug adapters that nvim-dap connects to over a port (js-debug, codelldb) kept
+  running after the session or Neovim ended. They are no longer started detached, and
+  codelldb runs from its real `.exe` instead of Mason's `.cmd` wrapper. The shared
+  helpers are `core.dap.server_adapter` and `core.dap.codelldb`.
 - Debug builds that fail now show only the compiler's error output in the notification.
 - Go debugging on Windows: nvim-dap-go now runs Mason's `dlv.exe` directly. Before, a bare
   `dlv` skipped Mason's `.cmd` wrapper and ran any older `dlv.exe` on PATH (for example
