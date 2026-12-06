@@ -33,6 +33,11 @@ versioning: see [docs/12-development.md](docs/12-development.md#releases-release
 
 ### Fixed
 
+- `:checkhealth core` crashed partway through when an LSP's `--version` check timed out
+  (seen with macOS's `/usr/bin/clangd` wrapper), so every later section was missing.
+  Command results are now checked before use, in the Rust health check too.
+- Tests: the `:checkhealth` test waits for the report, because Neovim 0.13 (nightly)
+  runs health checks in the background.
 - Fresh install: lazy.nvim was cloned at its newest commit instead of the one in
   `lazy-lock.json`, which then rewrote the lock file and left a local change in the clone.
 - Fresh install: parsers built during the first session were invisible until a restart,
