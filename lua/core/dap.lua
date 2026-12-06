@@ -53,6 +53,48 @@ function M.cargo_executables(stdout)
   return exes
 end
 
+--- A "server" debug adapter: nvim-dap starts `executable` and connects to it on a free port.
+--- On Windows the process must not be detached, or it keeps running after the
+--- session (and Neovim) ends.
+---@param command string
+---@param args string[] use "${port}" where the port goes
+function M.server_adapter(command, args)
+  return {
+    type = "server",
+    host = "127.0.0.1",
+    port = "${port}",
+    executable = { command = command, args = args, detached = not require("core.util").is_windows },
+  }
+end
+
+--- The real codelldb executable inside Mason's package. Mason's bin/codelldb is a .cmd
+--- wrapper on Windows, and stopping the wrapper doesn't stop codelldb itself.
+function M.codelldb()
+  local exe = require("core.util").is_windows and "codelldb.exe" or "codelldb"
+  local path = vim.fs.joinpath(vim.fn.stdpath("data"), "mason", "packages", "codelldb", "extension", "adapter", exe)
+  return vim.fn.executable(path) == 1 and path or vim.fn.exepath("codelldb")
+end
+
+--- A configuration value that is asked for when the session starts.
+--- `ask(done)` must call `done(value)`, or `done(nil)` to cancel the session.
+---@param ask fun(done: fun(value: any))
+function M.prompt(ask)
+  return function()
+    return coroutine.create(function(dap_run_co)
+      local dap = require("dap")
+      -- Scheduled: nvim-dap must be suspended before it can be resumed, and a
+      -- picker may answer synchronously.
+      vim.schedule(function()
+        ask(function(value)
+          vim.schedule(function()
+            coroutine.resume(dap_run_co, value == nil and dap.ABORT or value)
+          end)
+        end)
+      end)
+    end)
+  end
+end
+
 --- Ask for a path with completion; calls done(path) or done(nil) if cancelled.
 function M.ask_path(prompt, default, done)
   vim.ui.input({ prompt = prompt, default = default, completion = "file" }, function(input)

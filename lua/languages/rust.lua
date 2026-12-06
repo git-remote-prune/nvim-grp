@@ -72,11 +72,8 @@ return {
   -- Debugging: <leader>dc builds with cargo (in the background), then runs the built binary.
   dap = function()
     local dap = require("dap")
-    dap.adapters.codelldb = {
-      type = "server",
-      port = "${port}",
-      executable = { command = vim.fn.exepath("codelldb"), args = { "--port", "${port}" } },
-    }
+    local helpers = require("core.dap")
+    dap.adapters.codelldb = helpers.server_adapter(helpers.codelldb(), { "--port", "${port}" })
     dap.configurations.rust = {
       {
         name = "Launch (cargo build first)",
