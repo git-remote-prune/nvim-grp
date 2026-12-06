@@ -10,7 +10,7 @@ return {
         "nvim-telescope/telescope-fzf-native.nvim",
         build = "make",
         cond = function()
-          return vim.fn.executable("make") == 1
+          return require("core.util").executable("make")
         end,
       },
     },

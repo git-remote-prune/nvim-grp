@@ -7,6 +7,15 @@ versioning: see [docs/12-development.md](docs/12-development.md#releases-release
 
 ### Added
 
+- Language key `lint_on`: which events run the linters (`"open"`, `"save"`,
+  `"insert_leave"`; default all). Go lints on save only, because golangci-lint
+  type-checks the whole package (minutes on very large repos) and gopls already reports
+  errors as you type.
+- `core.util.exepath` / `executable`: cached program lookups. In WSL they skip the Windows
+  PATH folders under `/mnt/`, where a missing tool costs ~100 ms per lookup.
+- docs/02: WSL notes (keep projects in the WSL filesystem; don't share a checkout between
+  Windows git and WSL git; Windows PATH in WSL).
+
 - Install scripts `scripts/install.sh` (Linux, macOS, WSL) and `scripts/install.ps1`
   (Windows). They back up an existing Neovim setup, clone the config, list missing
   prerequisites with the install command (`--install-deps` runs it), and install the
@@ -33,6 +42,14 @@ versioning: see [docs/12-development.md](docs/12-development.md#releases-release
 
 ### Fixed
 
+- WSL, large repos on a Windows drive: opening a file and the explorer took seconds.
+  - Tool lookups searched ~60 Windows PATH folders, ~100 ms each per missing tool.
+  - The explorer started overlapping 30 s+ `git status --ignored` scans. On Windows
+    drives its git status and file watcher are now off, with a one-time message.
+  - golangci-lint ran on open and on every insert-mode exit.
+  - nvim-lint's golangcilint definition ran blocking commands while the lint plugin
+    loaded. Overridden linters now load on first use.
+  First file open on kubernetes: 1.1 s -> 0.4 s; later opens ~50 ms.
 - `:checkhealth core` crashed partway through when an LSP's `--version` check timed out
   (seen with macOS's `/usr/bin/clangd` wrapper), so every later section was missing.
   Command results are now checked before use, in the Rust health check too.

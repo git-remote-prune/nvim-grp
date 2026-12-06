@@ -49,7 +49,7 @@ return {
     local bin = require("core.util").is_windows and "netcoredbg.exe" or "netcoredbg"
     local exe = vim.fs.joinpath(vim.fn.stdpath("data"), "mason", "packages", "netcoredbg", "netcoredbg", bin)
     if vim.fn.filereadable(exe) == 0 then
-      exe = vim.fn.exepath("netcoredbg")
+      exe = require("core.util").exepath("netcoredbg") or ""
     end
     dap.adapters.coreclr = {
       type = "executable",

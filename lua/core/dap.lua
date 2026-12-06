@@ -72,7 +72,7 @@ end
 function M.codelldb()
   local exe = require("core.util").is_windows and "codelldb.exe" or "codelldb"
   local path = vim.fs.joinpath(vim.fn.stdpath("data"), "mason", "packages", "codelldb", "extension", "adapter", exe)
-  return vim.fn.executable(path) == 1 and path or vim.fn.exepath("codelldb")
+  return vim.fn.executable(path) == 1 and path or require("core.util").exepath("codelldb") or ""
 end
 
 --- A configuration value that is asked for when the session starts.

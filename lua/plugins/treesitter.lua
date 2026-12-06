@@ -10,7 +10,7 @@
 local util = require("core.util")
 
 local function has_cli()
-  return vim.fn.executable("tree-sitter") == 1
+  return util.executable("tree-sitter")
 end
 
 -- Start highlighting in loaded buffers that don't have it yet (their parser was

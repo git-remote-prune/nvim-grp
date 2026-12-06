@@ -107,9 +107,63 @@ end
 
 --- true if a requirement is on PATH. "python3|python" = any of them.
 ---@param req string
+-- Looking up programs is surprisingly expensive in WSL: PATH includes every Windows
+-- PATH folder under /mnt/ (dozens of them), and each lookup of a program that isn't
+-- installed checks all of them through the slow Windows-drive bridge (~100ms each).
+-- Linux Neovim can't use the Windows programs there anyway, so in WSL those folders
+-- are skipped. Results are cached until PATH changes or clear_executable_cache().
+M.is_wsl = vim.fn.has("wsl") == 1
+local exe_cache, exe_cache_path = {}, nil
+
+--- Full path of an executable on PATH (WSL: ignoring /mnt/ folders), or nil.
+---@param name string a program name, or a path (checked directly)
+---@return string|nil
+function M.exepath(name)
+  if exe_cache_path ~= vim.env.PATH then
+    exe_cache, exe_cache_path = {}, vim.env.PATH
+  end
+  if exe_cache[name] ~= nil then
+    return exe_cache[name] or nil
+  end
+  local path
+  if name:find("[/\\]") then
+    path = vim.fn.executable(name) == 1 and name or nil
+  elseif M.is_wsl then
+    for dir in vim.gsplit(vim.env.PATH or "", ":", { plain = true }) do
+      if dir ~= "" and not vim.startswith(dir, "/mnt/") and vim.fn.executable(dir .. "/" .. name) == 1 then
+        path = dir .. "/" .. name
+        break
+      end
+    end
+  else
+    path = vim.fn.exepath(name)
+    path = path ~= "" and path or nil
+  end
+  exe_cache[name] = path or false
+  return path
+end
+
+--- Whether a program is on PATH (cached; see exepath).
+function M.executable(name)
+  return M.exepath(name) ~= nil
+end
+
+--- True for a path on a Windows drive seen from WSL (/mnt/c, /mnt/d, ...). Linux tools
+--- reach those through a slow bridge: whole-repo scans like `git status` take 10-100x
+--- longer than on WSL's own filesystem.
+---@param path? string defaults to the current directory
+function M.on_windows_drive(path)
+  return M.is_wsl and vim.startswith(vim.fs.normalize(path or vim.uv.cwd() or ""), "/mnt/")
+end
+
+--- Forget cached lookups, e.g. after Mason installed a tool.
+function M.clear_executable_cache()
+  exe_cache = {}
+end
+
 function M.has_executable(req)
   for _, name in ipairs(vim.split(req, "|", { plain = true })) do
-    if vim.fn.executable(name) == 1 then
+    if M.executable(name) then
       return true
     end
   end

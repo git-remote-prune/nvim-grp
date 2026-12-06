@@ -78,6 +78,22 @@ C compiler. This applies to everyone, not only to some setups. Without them ther
   isn't installed, the config sets `CC` to gcc (or clang), so gcc from WinLibs or MSYS2 is
   enough.
 
+### WSL notes
+
+- **Keep projects in the WSL filesystem** (`~/src/...`), not on a Windows drive
+  (`/mnt/c`, `/mnt/d`). Linux tools reach Windows drives through a slow bridge: on the
+  kubernetes repo, `git status` takes 2.7 s from Windows but 32 s from WSL on `/mnt/d`,
+  and gopls, grep and file search slow down the same way. On a Windows drive the file
+  explorer turns its git status off and says so. Clone again inside WSL, or open those
+  projects with the Windows Neovim instead.
+- **Don't use one checkout from both Windows git and WSL git.** They record file details
+  differently, so each one re-reads every file after the other ran (278 s for the first
+  `git status` on kubernetes).
+- WSL adds the whole Windows PATH to Linux's PATH. The config skips those `/mnt/` folders
+  when it looks for tools (a lookup of a missing tool through them costs ~100 ms). To
+  drop them for everything, set `appendWindowsPath = false` under `[interop]` in
+  `/etc/wsl.conf`, then add back what you need (e.g. the folder with `win32yank.exe`).
+
 ### Windows notes
 
 - Run Neovim inside **WSL** for the smoothest experience. The config path is `~/.config/nvim`.

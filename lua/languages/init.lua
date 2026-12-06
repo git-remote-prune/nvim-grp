@@ -89,6 +89,7 @@ local function validate(name, lang)
     vim.validate("theme", lang.theme, { "string", "table" }, true)
     vim.validate("format_on_save", lang.format_on_save, "boolean", true)
     vim.validate("semantic_tokens", lang.semantic_tokens, "boolean", true)
+    vim.validate("lint_on", lang.lint_on, "table", true)
   end)
   if ok and #lang.filetypes == 0 then
     ok, err = false, "filetypes: expected a non-empty list"
@@ -235,7 +236,7 @@ function M.enable_servers()
   for name in pairs(M.servers()) do
     if not enabled_servers[name] then
       local cmd = M.server_cmd(name)
-      if cmd == nil or (vim.fn.executable(cmd) == 1 and not mason_will_provide(name, cmd)) then
+      if cmd == nil or (util.executable(cmd) and not mason_will_provide(name, cmd)) then
         enabled_servers[name] = true
         table.insert(ready, name)
       end

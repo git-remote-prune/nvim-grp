@@ -149,6 +149,7 @@ function M.setup()
   -- start and re-initialise affected buffers.
   reg:on("package:install:success", function(pkg)
     vim.schedule(function()
+      util.clear_executable_cache()
       require("languages").enable_servers()
       reinit_buffers(pkg.name)
     end)
