@@ -172,8 +172,11 @@ local function languages_check()
           h.ok(("LSP %s: %s (from PATH, not Mason)"):format(server, path))
         end
         -- e.g. rustup's rust-analyzer shim exists but fails without the component
-        local res = vim.system({ cmd, "--version" }, { text = true }):wait(3000)
-        if res.code ~= 0 and (res.stderr or ""):lower():find("unknown binary") then
+        -- No result (e.g. a slow wrapper like macOS /usr/bin/clangd timed out): skip the check
+        local ok_run, res = pcall(function()
+          return vim.system({ cmd, "--version" }, { text = true }):wait(5000)
+        end)
+        if ok_run and type(res) == "table" and res.code ~= 0 and (res.stderr or ""):lower():find("unknown binary") then
           h.error(("LSP %s: %s is a shim that can't run: %s"):format(server, path, vim.trim(res.stderr)), {
             ":LangInstall " .. name .. " (Mason's copy takes precedence on PATH)",
           })

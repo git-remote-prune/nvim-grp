@@ -294,8 +294,19 @@ end)
 
 test(":checkhealth core runs to completion", function()
   vim.cmd("checkhealth core")
-  local text = table.concat(vim.api.nvim_buf_get_lines(0, 0, -1, false), "\n")
+  local buf = vim.api.nvim_get_current_buf()
+  local function text()
+    return table.concat(vim.api.nvim_buf_get_lines(buf, 0, -1, false), "\n")
+  end
+  -- Neovim 0.13+ runs checks in the background: wait for the last section (Theme)
+  -- or a failure instead of reading the buffer right away.
+  vim.wait(60000, function()
+    local t = text()
+    return t:find("\nTheme", 1) ~= nil or t:find("Failed to run healthcheck", 1, true) ~= nil
+  end, 100)
+  local text = text()
   ok(not text:find("Failed to run healthcheck", 1, true), text)
+  ok(text:find("\nTheme", 1), "health report finished (Theme section present):\n" .. text)
   ok(text:find("Language: lua", 1, true), "per-language section present")
   ok(text:find("formatonsave", 1, true), "settings problem reported")
   vim.cmd("bwipeout!")

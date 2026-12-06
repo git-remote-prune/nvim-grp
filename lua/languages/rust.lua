@@ -35,8 +35,14 @@ return {
     if not require("core.util").is_windows or vim.fn.executable("rustup") == 0 then
       return
     end
-    local res = vim.system({ "rustup", "show", "active-toolchain" }, { text = true }):wait(5000)
-    local toolchain = vim.trim(res.stdout or "")
+    -- stdout of a command, "" if it fails or times out (wait() may return nil)
+    local function output(cmd)
+      local ok, res = pcall(function()
+        return vim.system(cmd, { text = true }):wait(5000)
+      end)
+      return ok and type(res) == "table" and vim.trim(res.stdout or "") or ""
+    end
+    local toolchain = output({ "rustup", "show", "active-toolchain" })
     if not toolchain:find("msvc", 1, true) then
       return
     end
@@ -45,17 +51,15 @@ return {
       "Microsoft Visual Studio/Installer/vswhere.exe"
     )
     local found = vim.fn.executable(vswhere) == 1
-      and vim.trim(vim
-          .system({
-            vswhere,
-            "-products",
-            "*",
-            "-requires",
-            "Microsoft.VisualStudio.Component.VC.Tools.x86.x64",
-            "-property",
-            "installationPath",
-          }, { text = true })
-          :wait(5000).stdout or "")
+      and output({
+          vswhere,
+          "-products",
+          "*",
+          "-requires",
+          "Microsoft.VisualStudio.Component.VC.Tools.x86.x64",
+          "-property",
+          "installationPath",
+        })
         ~= ""
     if found then
       h.ok("MSVC C++ build tools found (linker for " .. toolchain:match("^%S+") .. ")")
