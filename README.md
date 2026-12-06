@@ -13,11 +13,19 @@ Language tools install the first time you open a file of that language.
 ## Quick start
 
 ```bash
-git clone <your-repo-url> ~/.config/nvim   # Windows: %LOCALAPPDATA%\nvim
-nvim                                       # first start installs plugins
+# Linux, macOS, WSL
+curl -fsSL https://raw.githubusercontent.com/git-remote-prune/nvim-grp/main/scripts/install.sh | bash
 ```
 
-Then read **[docs/02-install-and-sync.md](docs/02-install-and-sync.md)** for prerequisites.
+```powershell
+# Windows (PowerShell)
+irm https://raw.githubusercontent.com/git-remote-prune/nvim-grp/main/scripts/install.ps1 | iex
+```
+
+The script backs up an existing Neovim setup, clones the config, lists missing
+prerequisites with the command to install them, and installs the plugins. Then run `nvim`.
+To install by hand, or if you're switching from another config, see
+**[docs/02-install-and-sync.md](docs/02-install-and-sync.md)**.
 
 ## Make it yours
 

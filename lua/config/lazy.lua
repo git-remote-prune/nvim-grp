@@ -20,6 +20,16 @@ if not vim.uv.fs_stat(lazypath) then
   if vim.v.shell_error ~= 0 then
     error("Failed to clone lazy.nvim:\n" .. out)
   end
+  -- Check out the commit pinned in lazy-lock.json. `Lazy restore` pins every plugin
+  -- except lazy.nvim itself, so without this a fresh install runs a newer lazy.nvim
+  -- and rewrites lazy-lock.json, leaving the clone with a local change.
+  local ok, lock = pcall(function()
+    return vim.json.decode(table.concat(vim.fn.readfile(vim.fn.stdpath("config") .. "/lazy-lock.json"), "\n"))
+  end)
+  local commit = ok and type(lock) == "table" and lock["lazy.nvim"] and lock["lazy.nvim"].commit
+  if commit then
+    vim.fn.system({ "git", "-C", lazypath, "checkout", "--quiet", commit })
+  end
 end
 vim.opt.rtp:prepend(lazypath)
 
