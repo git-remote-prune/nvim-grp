@@ -19,12 +19,26 @@ jobs:
     name: stylua
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: JohnnyMorganz/stylua-action@v4
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           version: latest
           args: --check .
+
+  scripts:
+    name: install scripts
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: shellcheck install.sh
+        run: shellcheck -S warning scripts/install.sh
+      - name: parse install.ps1
+        shell: pwsh
+        run: |
+          $errors = $null
+          [System.Management.Automation.Language.Parser]::ParseFile("$PWD/scripts/install.ps1", [ref]$null, [ref]$errors) | Out-Null
+          if ($errors.Count) { $errors | ForEach-Object { Write-Error $_.ToString() }; exit 1 }
 
   test:
     name: test (${{ matrix.os }}, nvim ${{ matrix.nvim }})
@@ -50,7 +64,7 @@ jobs:
       XDG_STATE_HOME: ${{ github.workspace }}/state
       XDG_CACHE_HOME: ${{ github.workspace }}/cache
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           path: config/nvim
 
@@ -60,7 +74,7 @@ jobs:
           version: ${{ matrix.nvim }}
 
       - name: Cache plugins
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: data
           key: plugins-${{ runner.os }}-${{ matrix.nvim }}-${{ hashFiles('config/nvim/lazy-lock.json') }}
