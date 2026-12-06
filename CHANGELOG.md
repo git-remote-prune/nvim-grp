@@ -7,6 +7,16 @@ versioning: see [docs/12-development.md](docs/12-development.md#releases-release
 
 ### Added
 
+- Install scripts `scripts/install.sh` (Linux, macOS, WSL) and `scripts/install.ps1`
+  (Windows). They back up an existing Neovim setup, clone the config, list missing
+  prerequisites with the install command (`--install-deps` runs it), and install the
+  plugins.
+- The tree-sitter CLI is installed with Mason when it's missing, then the parsers. Open
+  buffers get highlighting when their parser is ready, without a restart. On Windows
+  without Visual Studio, `CC` is set to gcc or clang so the official CLI can compile.
+- docs/02: quick install, why the tree-sitter CLI and a C compiler are needed, switching
+  from another config, trying the config with `NVIM_APPNAME`.
+
 - TypeScript / JavaScript / React debugging with `js-debug-adapter`. It can run an npm
   script (e.g. `dev`), debug the app in Chrome or Edge, run the current file with Node, or
   attach to a Node process. Shared helper `core.dap.prompt` asks for a configuration
@@ -23,6 +33,12 @@ versioning: see [docs/12-development.md](docs/12-development.md#releases-release
 
 ### Fixed
 
+- Fresh install: lazy.nvim was cloned at its newest commit instead of the one in
+  `lazy-lock.json`, which then rewrote the lock file and left a local change in the clone.
+- Fresh install: parsers built during the first session were invisible until a restart,
+  because `<data>/site` didn't exist when Neovim started.
+- docs/02: syncing a machine used `Lazy! sync`, which updates plugins past
+  `lazy-lock.json`. It's now `Lazy! restore`.
 - Windows: debug adapters that nvim-dap connects to over a port (js-debug, codelldb) kept
   running after the session or Neovim ended. They are no longer started detached, and
   codelldb runs from its real `.exe` instead of Mason's `.cmd` wrapper. The shared

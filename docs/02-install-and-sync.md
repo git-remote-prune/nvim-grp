@@ -1,5 +1,34 @@
 # 02 — Install and sync
 
+## Quick install (recommended)
+
+The install script backs up an existing Neovim setup, clones the config to the right
+folder, tells you which prerequisites are missing (with the command to install them),
+and installs the plugins.
+
+Linux, macOS, WSL:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/git-remote-prune/nvim-grp/main/scripts/install.sh | bash
+# add  -s -- --install-deps  after `bash` to also install missing prerequisites (uses sudo)
+```
+
+Windows (PowerShell):
+
+```powershell
+irm https://raw.githubusercontent.com/git-remote-prune/nvim-grp/main/scripts/install.ps1 | iex
+```
+
+From a clone: `bash scripts/install.sh --help` or `scripts\install.ps1 -?`. Options:
+`--install-deps` / `-InstallDeps`, `--yes` / `-Yes` (don't ask before the backup),
+`--repo` / `-Repo` (your fork).
+
+Then start `nvim`. The first start builds the syntax highlighting parsers (about a minute),
+and language tools install the first time you open a file of that language. Run
+`:checkhealth core` if something doesn't work.
+
+Prefer to do it by hand, or already have a Neovim config? Read on.
+
 ## 1. Prerequisites
 
 Install these once per machine. Only install the language toolchains you use.
@@ -12,8 +41,10 @@ Install these once per machine. Only install the language toolchains you use.
 | git | plugin install | your package manager |
 | ripgrep (`rg`) | live grep in Telescope | `apt install ripgrep` / `brew install ripgrep` / `winget install BurntSushi.ripgrep.MSVC` |
 | fd | fast file finding | `apt install fd-find` (binary is `fdfind`; symlink to `fd`) / `brew install fd` / `winget install sharkdp.fd` |
-| make + C compiler | telescope-fzf-native, treesitter parsers | `build-essential` (Linux/WSL), Xcode CLT (macOS), MSYS2 gcc/clang, `winget install zig.zig`, or MSVC (Windows): any of `cc`, `gcc`, `clang`, `zig`, `cl` |
-| tree-sitter CLI | compiles treesitter parsers | `npm i -g tree-sitter-cli` or `cargo install tree-sitter-cli` |
+| C compiler | builds the treesitter parsers (syntax highlighting) | Linux/WSL: `build-essential` (apt) or `gcc`. macOS: `xcode-select --install`. Windows: gcc, no Visual Studio needed: `winget install BrechtSanders.WinLibs.POSIX.UCRT` (or MSYS2) |
+| make | builds telescope-fzf-native (optional, faster sorting) | comes with `build-essential` / Xcode tools / WinLibs or MSYS2 |
+| tree-sitter CLI | builds the treesitter parsers | **installed automatically** with Mason on first start when it's missing. To use your own: your package manager, `cargo install tree-sitter-cli`, or the [release binary](https://github.com/tree-sitter/tree-sitter/releases) (nvim-treesitter advises against the npm package) |
+| unzip, curl, tar, gzip | Mason downloads and unpacks language tools | Linux/WSL: `apt install unzip curl` (tar/gzip are preinstalled). Windows: built in (PowerShell, tar) |
 | Node.js + npm | many LSPs and formatters | https://nodejs.org |
 | Nerd Font | icons in explorer and statusline | https://www.nerdfonts.com (set it in your terminal) |
 | clipboard tool (Linux/WSL) | `clipboard=unnamedplus` | `wl-clipboard` (Wayland) or `xclip` (X11) |
@@ -31,6 +62,22 @@ Install these once per machine. Only install the language toolchains you use.
 | SQL | none | sqls and sqlfluff come from Mason (needs Python for sqlfluff if Mason uses pip) |
 | Lua | none | lua-language-server and stylua come from Mason |
 
+### Why the tree-sitter CLI and a C compiler?
+
+Syntax highlighting comes from treesitter parsers, and this config uses nvim-treesitter's
+`main` branch, which compiles each parser on your machine with the `tree-sitter` CLI and a
+C compiler. This applies to everyone, not only to some setups. Without them there is
+**no syntax highlighting**, and nothing else looks broken, so it's easy to miss.
+
+- The **CLI** installs itself: when it's missing, the config installs it with Mason on
+  first start, then builds the parsers. Files you already have open get highlighted as
+  soon as their parser is ready.
+- The **C compiler** can't be installed for you. `:checkhealth core` reports it, and a
+  message appears at startup when none is found.
+- On **Windows** the official tree-sitter CLI would use Visual Studio's `cl.exe`; when that
+  isn't installed, the config sets `CC` to gcc (or clang), so gcc from WinLibs or MSYS2 is
+  enough.
+
 ### Windows notes
 
 - Run Neovim inside **WSL** for the smoothest experience. The config path is `~/.config/nvim`.
@@ -40,21 +87,54 @@ Install these once per machine. Only install the language toolchains you use.
   gzip/tar (Git for Windows ships both), and language toolchains must be installed on Windows,
   or Mason can't install language tools. `:checkhealth core` shows exactly what's missing.
 
-## 2. Clone the config
+## 2. Clone the config (manual install)
+
+The repo must **be** the config folder: `init.lua` goes directly in `~/.config/nvim/`,
+not in a subfolder. Cloning into an existing `~/.config/nvim` creates
+`~/.config/nvim/nvim-grp/` (or similar), which Neovim never reads. The config then simply
+doesn't load: Space does nothing and there's no highlighting.
 
 Linux, macOS, WSL:
 
 ```bash
-git clone <your-repo-url> ~/.config/nvim
+git clone https://github.com/git-remote-prune/nvim-grp.git ~/.config/nvim
 ```
 
 Windows (PowerShell):
 
 ```powershell
-git clone <your-repo-url> $env:LOCALAPPDATA\nvim
+git clone https://github.com/git-remote-prune/nvim-grp.git $env:LOCALAPPDATA\nvim
 ```
 
-If the folder already exists, move it aside first: `mv ~/.config/nvim ~/.config/nvim.bak`.
+### Coming from another Neovim config
+
+Move the old config **and its data** aside first. The data folders hold the old setup's
+plugins, Mason tools and parsers, which can clash with this config's versions. Nothing is
+deleted, so you can switch back by moving the folders back.
+
+Linux, macOS, WSL:
+
+```bash
+for d in ~/.config/nvim ~/.local/share/nvim ~/.local/state/nvim ~/.cache/nvim; do
+  [ -e "$d" ] && mv "$d" "$d.bak"
+done
+```
+
+Windows (PowerShell):
+
+```powershell
+foreach ($d in "$env:LOCALAPPDATA\nvim", "$env:LOCALAPPDATA\nvim-data") {
+  if (Test-Path $d) { Move-Item $d "$d.bak" }
+}
+```
+
+To try this config without touching your current one, use `NVIM_APPNAME`. Neovim then
+uses `~/.config/nvim-grp` and its own data folders:
+
+```bash
+git clone https://github.com/git-remote-prune/nvim-grp.git ~/.config/nvim-grp
+NVIM_APPNAME=nvim-grp nvim
+```
 
 ## 3. First start
 
@@ -63,7 +143,8 @@ nvim
 ```
 
 lazy.nvim installs itself, then installs all plugins. Wait for the progress window to finish.
-Then run:
+The syntax highlighting parsers build in the background (about a minute, plus the
+tree-sitter CLI if it's missing). Then run:
 
 ```vim
 :checkhealth core   " everything this config needs, per language, with fixes
@@ -85,7 +166,7 @@ return { languages = { enabled = { "go", "lua", "typescript" } } }
 ```bash
 cd ~/.config/nvim
 git pull
-nvim --headless "+Lazy! sync" +qa    # install plugins at the versions in lazy-lock.json
+nvim --headless "+Lazy! restore" +qa    # install plugins at the versions in lazy-lock.json
 ```
 
 Because `lazy-lock.json` is committed, every machine gets identical plugin versions.
@@ -109,6 +190,10 @@ return {
 All the options are in doc 11.
 
 ## 6. Verify the setup
+
+If pressing Space shows no key menu, the config isn't loaded at all. Check that
+`~/.config/nvim/init.lua` (Windows: `%LOCALAPPDATA%\nvim\init.lua`) is this repo's file,
+not a nested clone or an old config (section 2).
 
 ```vim
 :LangStatus         " lists enabled languages, filetypes, and servers

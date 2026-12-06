@@ -59,8 +59,18 @@ local function core_tools()
   check_exe("fd|fdfind", "Telescope find files falls back to slower tools")
   check_exe("make", "telescope-fzf-native won't build (Telescope still works, slower sorting)")
   if settings.treesitter.auto_install then
-    check_exe("tree-sitter", "treesitter parsers can't be installed (npm i -g tree-sitter-cli)", "error")
-    check_exe("cc|gcc|clang|cl|zig", "treesitter parsers need a C compiler", "error")
+    if find("tree-sitter") then
+      check_exe("tree-sitter", "")
+    else
+      h.warn("`tree-sitter` CLI not found: it's installed with Mason at startup (needs curl/tar or PowerShell)", {
+        "If that fails, install it yourself: see docs/02 (tree-sitter CLI)",
+      })
+    end
+    check_exe(
+      "cc|gcc|clang|cl|zig",
+      "treesitter parsers need a C compiler (no syntax highlighting without one); see docs/02",
+      "error"
+    )
   else
     h.info("treesitter.auto_install = false: parsers are not installed automatically")
   end
