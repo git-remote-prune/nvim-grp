@@ -16,6 +16,8 @@
 --   linters            list of nvim-lint linter names
 --   linter_opts        { [linter] = { args = {...} } }      nvim-lint overrides
 --   linter_conditions  { [linter] = function(bufnr) -> bool }  run the linter only when true
+--   lint_on            when linters run: any of "open", "save", "insert_leave"
+--                      (default all three; <leader>ll always lints)
 --   tools              list of Mason package names (installed per settings.tools.auto_install)
 --   plugins            list of lazy.nvim specs, loaded on this language's filetypes
 --   setup              function(bufnr) run on FileType for this language (optional)
@@ -35,6 +37,7 @@
 return {
   format_on_save = true,
   semantic_tokens = true,
+  lint_on = { "open", "save", "insert_leave" },
   options = {
     tabstop = 2,
     shiftwidth = 2,

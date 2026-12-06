@@ -41,7 +41,7 @@ return {
       return
     end
 
-    if vim.fn.executable("jdtls") == 0 then
+    if not require("core.util").executable("jdtls") then
       return -- not installed yet; core/tools.lua re-runs this after Mason installs it
     end
 

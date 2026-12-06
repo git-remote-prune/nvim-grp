@@ -69,6 +69,7 @@ A user file with a new name adds a new language. See doc 11.
 | `theme` | `core/themes.lua` | `"kanagawa-dragon"` (doc 05) |
 | `highlights` | `core/themes.lua` | `{ Normal = { bg = "#111111" } }` (doc 05) |
 | `health` | `core/health.lua` | `function(h) h.ok("...") end`, extra `:checkhealth core` checks |
+| `lint_on` | `plugins/linting.lua` | `{ "save" }`: when linters run, any of `"open"`, `"save"`, `"insert_leave"` (default all; Go: save only) |
 | `semantic_tokens` | `plugins/lsp.lua` | `false`: no LSP recolouring after the server has loaded (C# default) |
 
 ## Change a language's settings

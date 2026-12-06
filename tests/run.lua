@@ -98,6 +98,19 @@ test("merge: dicts merge, lists replace, {} clears lists only", function()
   eq(util.merge(nil, { a = 1 }), { a = 1 })
 end)
 
+test("util.executable: finds, misses, caches, clears", function()
+  ok(util.executable("git"), "git found")
+  ok(util.exepath("git"):find("git"), "exepath returns a path")
+  ok(not util.executable("no-such-tool-xyz"), "missing tool")
+  util.clear_executable_cache()
+  ok(not util.executable("no-such-tool-xyz"), "still missing after clearing the cache")
+  if util.is_wsl then
+    ok(util.on_windows_drive("/mnt/c/x"), "/mnt/c is a Windows drive in WSL")
+  else
+    ok(not util.on_windows_drive("/mnt/c/x"), "only WSL has Windows drives")
+  end
+end)
+
 test("settings: user values applied", function()
   eq(settings.theme.name, "catppuccin")
   eq(settings.tools.auto_install, false)

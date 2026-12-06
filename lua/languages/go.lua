@@ -30,11 +30,15 @@ return {
   -- that), which nvim-lint would show as an error on every save. Its JSON output is
   -- still valid, so ignore the exit code.
   linter_opts = { golangcilint = { ignore_exitcode = true } },
+  -- golangci-lint type-checks the whole package and its imports: seconds on normal
+  -- projects, minutes on huge ones (kubernetes). gopls already reports errors as you
+  -- type, so run it only on save (and <leader>ll).
+  lint_on = { "save" },
   -- golangci-lint only works inside a Go module, and nvim-lint's definition runs
   -- blocking shell calls on every lint, so skip it when it can't succeed.
   linter_conditions = {
     golangcilint = function(buf)
-      return vim.fn.executable("golangci-lint") == 1 and vim.fs.root(buf, "go.mod") ~= nil
+      return require("core.util").executable("golangci-lint") and vim.fs.root(buf, "go.mod") ~= nil
     end,
   },
 
