@@ -119,6 +119,41 @@ return {
 Register a theme so it works with variants, `theme.opts`, and `:Theme` completion. See
 `examples/user/themes/rose-pine.lua` and doc 05.
 
+## What stays stable (the public interface)
+
+`lua/user/` is meant to survive updates. These parts are its **public interface**. A change to
+any of them is a **breaking** change: it is listed under **BREAKING** in `CHANGELOG.md` with
+what to change, and it gets a major version bump (doc 12).
+
+| Stable | Where it's defined |
+|---|---|
+| Settings keys and their meaning | `lua/core/settings.lua` (`defaults`) |
+| Language file keys | `lua/languages/_defaults.lua` (comment at the top), doc 04 |
+| Language names (`go`, `rust`, `csharp`, ...) | file names in `lua/languages/` |
+| Theme file keys and theme names | `lua/core/themes.lua` (comment at the top), `lua/themes/` |
+| The user layer layout and load order | this doc: `settings.lua`, `init.lua` (runs last), `languages/`, `plugins/`, `themes/` |
+| Commands and the keys in doc 08 | `:LangStatus`, `:LangInstall`, `:Theme`, `:UserConfig`, `:FormatToggle`, ... |
+| The debug helpers shown in doc 04 | `require("core.dap").build_then` and `.ask_path` |
+
+**Not** part of the interface, and free to change in any release:
+
+- everything else you can `require` from `lua/core/`, `lua/config/`, `lua/plugins/` and
+  `lua/languages/` (e.g. `core.util`). Copy a helper into `lua/user/` instead of requiring it.
+- the options of shipped plugins (`opts` in `lua/plugins/`). A spec in `lua/user/plugins/`
+  that changes them keeps working as long as the plugin is shipped, but the plugin's own
+  options can change when the plugin is updated.
+- which plugin provides a feature. If a shipped plugin is replaced, your overrides of it stop
+  applying; the CHANGELOG says so.
+
+**When a setting or language key is renamed**, your old name keeps working, with a warning,
+for at least one release. The warning appears at startup and in `:checkhealth core`.
+
+**Typos are caught.** Unknown keys in `settings.lua` and in `languages/*.lua` are reported at
+startup and in `:checkhealth core`, so a renamed or misspelled key never fails silently.
+
+After updating, run `:checkhealth core`. It reports anything in your user layer that no
+longer matches (doc 07, *Updating this config*).
+
 ## Keeping your user layer in git
 
 `lua/user/` is ignored so the shared repo stays clean. To version it anyway, either:

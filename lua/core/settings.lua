@@ -78,11 +78,44 @@ local alt_types = {
   ["tools.auto_install"] = { "boolean" },
 }
 
--- Problems found in the user settings (unknown keys, wrong types). Reported at
--- startup and by :checkhealth core.
-local problems = {}
+-- Settings that were renamed or moved, old path -> new path. The settings keys are
+-- part of the public interface (docs/11): when a release renames one, add it here so
+-- existing lua/user/settings.lua files keep working, with a warning, for at least one
+-- release, and list it under "Breaking" in CHANGELOG.md. Example:
+--   ["ui.borders"] = "ui.border",
+local renamed = {}
 
-local function check(def, user, path)
+--- Move renamed keys in `user` (in place) to their new path; report each one.
+---@param user table
+---@param map table<string, string> old path -> new path
+---@param problems string[]
+local function migrate(user, map, problems)
+  for old, new in pairs(map) do
+    local keys = vim.split(old, ".", { plain = true })
+    local parent = user
+    for i = 1, #keys - 1 do
+      parent = type(parent) == "table" and parent[keys[i]] or nil
+    end
+    local value = type(parent) == "table" and parent[keys[#keys]] or nil
+    if value ~= nil then
+      parent[keys[#keys]] = nil
+      local target = user
+      local new_keys = vim.split(new, ".", { plain = true })
+      for i = 1, #new_keys - 1 do
+        if type(target[new_keys[i]]) ~= "table" then
+          target[new_keys[i]] = {}
+        end
+        target = target[new_keys[i]]
+      end
+      if target[new_keys[#new_keys]] == nil then -- the new name wins if both are set
+        target[new_keys[#new_keys]] = value
+      end
+      table.insert(problems, ("%q was renamed to %q: it still works for now, please rename it"):format(old, new))
+    end
+  end
+end
+
+local function check(def, user, path, problems)
   for key, value in pairs(user) do
     local p = path == "" and tostring(key) or (path .. "." .. tostring(key))
     local d = def[key]
@@ -97,17 +130,34 @@ local function check(def, user, path)
     elseif type(d) ~= type(value) and not vim.tbl_contains(alt_types[p] or {}, type(value)) then
       table.insert(problems, ("%s: expected %s, got %s"):format(p, type(d), type(value)))
     elseif type(value) == "table" and not util.is_list(d) and not util.is_list(value) and not freeform[p] then
-      check(d, value, p)
+      check(d, value, p, problems)
     end
   end
 end
 
+--- Check a user settings table: returns the migrated copy and a list of problems
+--- (renamed keys, unknown keys, wrong types).
+---@param user table
+---@param map? table<string, string> renamed keys (default: this file's list)
+---@return table migrated, string[] problems
+local function validate(user, map)
+  local problems = {}
+  user = vim.deepcopy(user)
+  migrate(user, map or renamed, problems)
+  check(defaults, user, "", problems)
+  return user, problems
+end
+
+-- Problems found in the user settings. Reported at startup and by :checkhealth core.
+local problems = {}
 local user = util.user_require("settings") or {}
 if type(user) ~= "table" then
   table.insert(problems, "lua/user/settings.lua must return a table")
   user = {}
 end
-check(defaults, user, "")
+local found
+user, found = validate(user)
+vim.list_extend(problems, found)
 
 local settings = util.merge(defaults, user)
 
@@ -124,6 +174,7 @@ setmetatable(settings, {
   __index = {
     _problems = problems,
     _defaults = defaults,
+    _validate = validate,
   },
 })
 

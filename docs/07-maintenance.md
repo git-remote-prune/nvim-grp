@@ -39,6 +39,37 @@ git pull
 nvim --headless "+Lazy! restore" +qa     # match the lockfile versions
 ```
 
+### Updating this config
+
+Your `lua/user/` folder is not touched by an update (doc 11).
+
+```bash
+cd ~/.config/nvim            # Windows: %LOCALAPPDATA%\nvim
+git pull
+nvim --headless "+Lazy! restore" +qa     # plugins at the versions this release pins
+```
+
+Then:
+
+1. Read the new entries in `CHANGELOG.md`. Entries marked **BREAKING** say what to change in
+   `lua/user/`. A major version (2.x -> 3.0) always has one.
+2. Restart Neovim (a Neovim left running keeps the old code loaded and can show errors such
+   as `attempt to call field '...' (a nil value)` until restarted), then run `:checkhealth core`. Renamed settings and language keys still work
+   but are reported there with their new name; rename them when you can.
+3. Something wrong? Go back to the previous version while you look into it:
+
+   ```bash
+   git log --oneline -5          # or: git tag  (releases are tagged vX.Y.Z)
+   git checkout <previous commit or tag>
+   nvim --headless "+Lazy! restore" +qa
+   ```
+
+   `git checkout main && git pull` returns to the latest version.
+
+If you keep your own fork, `git pull --rebase upstream main` (or a merge) brings in the update.
+Conflicts only happen in shipped files you changed yourself; personal changes in `lua/user/`
+never conflict.
+
 ### Updating plugins on purpose
 
 ```bash
@@ -78,9 +109,11 @@ Releases, CI, and the weekly plugin-update PR are described in doc 12.
 
 ### Something broke after an update
 
-1. Roll back the lockfile (see above).
-2. Find the culprit by disabling plugins one at a time with `enabled = false`.
-3. When you find it, pin it in `lazy-lock.json` or report the bug upstream.
+1. Run `:checkhealth core`: it reports settings and language keys that were renamed or no
+   longer exist. Check `CHANGELOG.md` for **BREAKING** entries.
+2. Roll back the lockfile (see above).
+3. Find the culprit by disabling plugins one at a time with `enabled = false`.
+4. When you find it, pin it in `lazy-lock.json` or report the bug upstream.
 
 ### LSP not starting
 

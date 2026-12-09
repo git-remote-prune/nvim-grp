@@ -2,10 +2,23 @@
 
 All notable changes to this config. Format: [Keep a Changelog](https://keepachangelog.com),
 versioning: see [docs/12-development.md](docs/12-development.md#releases-releaseyml).
+Changes that need you to edit `lua/user/` are marked **BREAKING** and say what to change
+(the stable interface is listed in [docs/11-customizing.md](docs/11-customizing.md)).
 
 ## [Unreleased]
 
 ### Added
+
+- docs/11: *What stays stable*, the user layer's public interface (settings keys, language
+  and theme file keys, commands, keys) and what is internal (e.g. `core.util`).
+- Renamed settings and language keys keep working for at least one release, with a warning
+  at startup and in `:checkhealth core` (`renamed` tables in `core/settings.lua` and
+  `languages/init.lua`).
+- Unknown keys in language files (`lua/user/languages/*.lua`) are reported as typos, like
+  unknown settings already were.
+- Tests: the `examples/user/` templates must stay valid against the current interface, and
+  shipped language files may use only documented keys.
+- docs/00: first steps, a guided first session. docs/07: *Updating this config*.
 
 - Language key `lint_on`: which events run the linters (`"open"`, `"save"`,
   `"insert_leave"`; default all). Go lints on save only, because golangci-lint
@@ -39,6 +52,12 @@ versioning: see [docs/12-development.md](docs/12-development.md#releases-release
 
 - Language key `semantic_tokens` (default `true`). Set it to `false` to keep the treesitter
   colours and ignore the LSP server's semantic highlighting.
+
+### Changed
+
+- Completion keys now match docs/08: `Enter` accepts (`Ctrl+y` still works) and
+  `Tab` / `Shift+Tab` move through the list when it's open, else between snippet fields.
+  Before, `Enter` inserted a new line and `Tab` didn't select.
 
 ### Fixed
 

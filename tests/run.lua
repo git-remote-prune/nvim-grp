@@ -122,6 +122,18 @@ test("settings: typos are reported", function()
   contains(settings._problems, "formatonsave", "settings problems")
 end)
 
+test("settings: renamed keys keep working and are reported", function()
+  local migrated, problems = settings._validate(
+    { ui = { borders = "single" }, oldtop = true },
+    { ["ui.borders"] = "ui.border", ["oldtop"] = "format_on_save" }
+  )
+  eq(migrated.ui.border, "single", "moved within a table")
+  eq(migrated.ui.borders, nil, "old key removed")
+  eq(migrated.format_on_save, true, "moved across tables")
+  contains(problems, "ui.borders.*renamed", "settings problems")
+  eq(#problems, 2, "only the two renames reported: " .. vim.inspect(problems))
+end)
+
 -- ---------------------------------------------------------------------------
 test("languages: enabled/extra/disabled", function()
   local names = languages.names()
@@ -150,12 +162,58 @@ test("languages: user-only language added, invalid one skipped", function()
   contains(languages.problems, "broken skipped", "languages problems")
 end)
 
+test("languages: renamed keys migrate, unknown keys are reported", function()
+  local spec, notes = languages._migrate({ fmt = { "x" } }, { fmt = "formatters" })
+  eq(spec.formatters, { "x" })
+  eq(spec.fmt, nil)
+  contains(notes, "renamed", "migrate notes")
+  local err, warnings = languages.check_spec({ filetypes = { "x" }, formaters = {} })
+  eq(err, nil)
+  contains(warnings, "formaters", "unknown key warning")
+end)
+
 test("languages: every built-in file is valid", function()
   for _, n in ipairs(languages.available()) do
     local spec = require("languages." .. n)
     ok(type(spec.filetypes) == "table" and #spec.filetypes > 0, n .. ": filetypes")
     ok(type(spec.tools or {}) == "table", n .. ": tools")
     ok(type(spec.requires) == "table", n .. ": requires (set it, even if {})")
+  end
+end)
+
+-- The templates in examples/user/ are what users copy into lua/user/. If a shipped
+-- change breaks one of them, existing user layers built from them break too.
+test("examples/user templates are valid against the current interface", function()
+  local dir = util.config_dir .. "/examples/user"
+  local user_settings = dofile(dir .. "/settings.lua")
+  local _, problems = settings._validate(user_settings)
+  eq(problems, {}, "examples/user/settings.lua problems")
+
+  local defaults = require("languages._defaults")
+  for _, name in ipairs(util.discover_dir(dir .. "/languages")) do
+    local example = dofile(dir .. "/languages/" .. name .. ".lua")
+    local builtin = vim.tbl_contains(languages.available(), name) and require("languages." .. name) or {}
+    local err, warnings = languages.check_spec(util.merge(util.merge(defaults, builtin), example))
+    eq(err, nil, "examples/user/languages/" .. name .. ".lua")
+    eq(warnings, {}, "examples/user/languages/" .. name .. ".lua warnings")
+  end
+
+  for _, name in ipairs(util.discover_dir(dir .. "/themes")) do
+    local t = dofile(dir .. "/themes/" .. name .. ".lua")
+    ok(type(t.plugin) == "string" and type(t.colorscheme) == "string", name .. ": plugin and colorscheme")
+    ok(not t.default_variant or vim.tbl_contains(t.variants or {}, t.default_variant), name .. ": default_variant")
+  end
+
+  for _, name in ipairs(util.discover_dir(dir .. "/plugins")) do
+    ok(type(dofile(dir .. "/plugins/" .. name .. ".lua")) == "table", name .. ": returns a spec list")
+  end
+end)
+
+test("shipped languages use only documented keys", function()
+  local defaults = require("languages._defaults")
+  for _, n in ipairs(languages.available()) do
+    local _, warnings = languages.check_spec(util.merge(defaults, require("languages." .. n)))
+    eq(warnings, {}, n)
   end
 end)
 

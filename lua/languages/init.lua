@@ -66,7 +66,63 @@ do
   end
 end
 
-local function validate(name, lang)
+-- Keys a language file may set (documented in _defaults.lua). They are part of the
+-- public interface (docs/11): unknown keys are reported as typos.
+local known_keys = {
+  "filetypes",
+  "requires",
+  "options",
+  "treesitter",
+  "servers",
+  "formatters",
+  "formatter_opts",
+  "linters",
+  "linter_opts",
+  "linter_conditions",
+  "lint_on",
+  "tools",
+  "plugins",
+  "setup",
+  "dap",
+  "health",
+  "format_on_save",
+  "semantic_tokens",
+  "theme",
+  "highlights",
+}
+-- Language keys that were renamed, old -> new. Like the renamed settings in
+-- core/settings.lua: add an entry when a release renames a key, so existing
+-- lua/user/languages/ files keep working (with a warning) for at least one release.
+local renamed_keys = {}
+
+--- Apply renamed keys to a language file's table (a copy is returned).
+---@return table spec, string[] notes
+local function migrate(spec, map)
+  local notes = {}
+  spec = vim.deepcopy(spec)
+  for old, new in pairs(map or renamed_keys) do
+    if spec[old] ~= nil then
+      if spec[new] == nil then
+        spec[new] = spec[old]
+      end
+      spec[old] = nil
+      table.insert(notes, ("key %q was renamed to %q: it still works for now, please rename it"):format(old, new))
+    end
+  end
+  return spec, notes
+end
+
+--- Check a resolved language (defaults <- built-in <- user, merged).
+---@return string|nil error   the language can't be used
+---@return string[] warnings  unknown keys
+function M.check_spec(lang)
+  local warnings = {}
+  for key in pairs(lang) do
+    if not vim.tbl_contains(known_keys, key) then
+      table.insert(warnings, ("unknown key %q (typo?)"):format(tostring(key)))
+    end
+  end
+  table.sort(warnings)
   local ok, err = pcall(function()
     vim.validate("filetypes", lang.filetypes, "table")
     for _, key in ipairs({
@@ -74,7 +130,9 @@ local function validate(name, lang)
       "treesitter",
       "servers",
       "formatters",
+      "formatter_opts",
       "linters",
+      "linter_opts",
       "linter_conditions",
       "tools",
       "requires",
@@ -94,10 +152,19 @@ local function validate(name, lang)
   if ok and #lang.filetypes == 0 then
     ok, err = false, "filetypes: expected a non-empty list"
   end
-  if not ok then
+  return not ok and tostring(err) or nil, warnings
+end
+M._migrate = migrate
+
+local function validate(name, lang)
+  local err, warnings = M.check_spec(lang)
+  for _, w in ipairs(warnings) do
+    problem(("%s: %s"):format(name, w))
+  end
+  if err then
     problem(("%s skipped: %s"):format(name, err))
   end
-  return ok
+  return err == nil
 end
 
 local langs = {} -- name -> resolved language table
@@ -108,6 +175,13 @@ for _, name in ipairs(util.union(builtin, user_files)) do
   if active[name] then
     local core = builtin_set[name] and util.try_require("languages." .. name) or {}
     local user = user_set[name] and util.user_require("languages." .. name) or {}
+    if type(user) == "table" then
+      local notes
+      user, notes = migrate(user)
+      for _, n in ipairs(notes) do
+        problem(("%s (lua/user/languages/%s.lua): %s"):format(name, name, n))
+      end
+    end
     local lang = util.merge(util.merge(defaults, core), user)
     if validate(name, lang) then
       lang.name = name

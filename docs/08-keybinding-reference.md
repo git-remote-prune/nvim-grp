@@ -87,10 +87,13 @@ Press `<leader>` and wait: which-key shows the next choices.
 
 | Key | Action |
 |---|---|
-| `<C-space>` | Show completion |
-| `<CR>` | Accept |
-| `<Tab>` / `<S-Tab>` | Next/previous item, or next snippet field |
+| `<C-space>` | Show completion (press again for docs) |
+| `<CR>` / `<C-y>` | Accept |
+| `<Tab>` / `<S-Tab>` | Next/previous item; with the list closed, next/previous snippet field |
+| `<C-n>` / `<C-p>`, `<Down>` / `<Up>` | Next/previous item |
 | `<C-e>` | Hide completion |
+| `<C-b>` / `<C-f>` | Scroll the docs window |
+| `<C-k>` | Show/hide signature help |
 
 ## Terminal `<leader>t`
 

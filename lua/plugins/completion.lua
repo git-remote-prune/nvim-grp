@@ -15,7 +15,14 @@ return {
     event = "InsertEnter",
     dependencies = { "L3MON4D3/LuaSnip" },
     opts = {
-      keymap = { preset = "default" },
+      -- "enter": <CR> accepts, <C-space> shows, <C-e> cancels, <C-y>/<C-n>/<C-p> also work.
+      -- <Tab>/<S-Tab> move through the list when it's open, else jump between snippet fields.
+      keymap = {
+        preset = "enter",
+        ["<C-y>"] = { "select_and_accept", "fallback" },
+        ["<Tab>"] = { "select_next", "snippet_forward", "fallback" },
+        ["<S-Tab>"] = { "select_prev", "snippet_backward", "fallback" },
+      },
       appearance = { nerd_font_variant = "mono" },
       completion = {
         menu = { border = require("core.settings").ui.border },
