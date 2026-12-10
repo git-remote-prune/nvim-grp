@@ -40,6 +40,79 @@ jobs:
           [System.Management.Automation.Language.Parser]::ParseFile("$PWD/scripts/install.ps1", [ref]$null, [ref]$errors) | Out-Null
           if ($errors.Count) { $errors | ForEach-Object { Write-Error $_.ToString() }; exit 1 }
 
+  # Runs the real install scripts on a fresh runner, the way a user would, with
+  # Neovim unpacked from the release archive but NOT on PATH: the scripts must
+  # find it, add it to PATH once, clone this commit and install the plugins.
+  # Each script runs twice; the second run must update in place.
+  install:
+    name: install (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            archive: nvim-linux-x86_64.tar.gz
+            shell: /bin/bash
+            rc: .bashrc
+          - os: macos-latest
+            archive: nvim-macos-arm64.tar.gz
+            shell: /bin/zsh
+            rc: .zshrc
+          - os: windows-latest
+            archive: nvim-win64.zip
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # the scripts clone from this checkout
+      - name: Name the commit under test
+        shell: bash
+        run: git switch -C ci-install
+
+      - name: install.sh
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          home="$RUNNER_TEMP/home"
+          mkdir -p "$home"
+          # Where people usually unpack it: /opt on Linux, the home folder on macOS
+          if [ "$RUNNER_OS" = Linux ]; then dest=/opt sudo=sudo; else dest="$home" sudo=; fi
+          curl -fsSL "https://github.com/neovim/neovim/releases/download/stable/${{ matrix.archive }}" |
+            $sudo tar -C "$dest" -xz
+          nvim_dir="$dest/${{ matrix.archive }}"
+          nvim_dir="${nvim_dir%.tar.gz}/bin"
+          path=/usr/bin:/bin:/usr/sbin:/sbin
+          if env PATH="$path" sh -c "command -v nvim"; then echo "nvim is already on PATH; this test needs it off PATH"; exit 1; fi
+          # macOS: /bin/bash is bash 3.2, which `curl | bash` users get
+          for run in 1 2; do
+            env -i HOME="$home" SHELL="${{ matrix.shell }}" PATH="$path" TERM=dumb \
+              /bin/bash scripts/install.sh --repo "$GITHUB_WORKSPACE" --branch ci-install --yes
+          done
+          rc="$home/${{ matrix.rc }}"
+          echo "--- $rc"; cat "$rc"
+          [ "$(grep -cF "$nvim_dir" "$rc")" = 1 ] || { echo "expected $nvim_dir on PATH once in $rc"; exit 1; }
+          [ -d "$home/.local/share/nvim/lazy/lazy.nvim" ] || { echo "plugins were not installed"; exit 1; }
+
+      - name: install.ps1 (Windows PowerShell 5.1)
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: |
+          $ErrorActionPreference = "Stop"
+          Invoke-WebRequest "https://github.com/neovim/neovim/releases/download/stable/${{ matrix.archive }}" -OutFile "$env:RUNNER_TEMP\nvim.zip"
+          Expand-Archive "$env:RUNNER_TEMP\nvim.zip" -DestinationPath C:\ # -> C:\nvim-win64, a place the script looks
+          $nvimDir = "C:\nvim-win64\bin"
+          $env:LOCALAPPDATA = "$env:RUNNER_TEMP\localappdata" # fresh config and data folders
+          New-Item -ItemType Directory -Force $env:LOCALAPPDATA | Out-Null
+          if (Get-Command nvim -ErrorAction SilentlyContinue) { throw "nvim is already on PATH; this test needs it off PATH" }
+          foreach ($run in 1, 2) {
+            & powershell -NoProfile -ExecutionPolicy Bypass -File scripts\install.ps1 -Repo $env:GITHUB_WORKSPACE -Branch ci-install -Yes
+            if ($LASTEXITCODE -ne 0) { throw "install.ps1 failed on run $run" }
+          }
+          $userPath = [Environment]::GetEnvironmentVariable("Path", "User") -split ";"
+          if (@($userPath | Where-Object { $_ -eq $nvimDir }).Count -ne 1) { throw "expected $nvimDir once in the user PATH; got: $($userPath -join ';')" }
+          if (-not (Test-Path "$env:LOCALAPPDATA\nvim-data\lazy\lazy.nvim")) { throw "plugins were not installed" }
+
   test:
     name: test (${{ matrix.os }}, nvim ${{ matrix.nvim }})
     strategy:

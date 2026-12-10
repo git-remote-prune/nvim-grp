@@ -52,6 +52,8 @@ Changes that need you to edit `lua/user/` are marked **BREAKING** and say what t
 
 - Language key `semantic_tokens` (default `true`). Set it to `false` to keep the treesitter
   colours and ignore the LSP server's semantic highlighting.
+- CI runs both install scripts end to end on Linux, macOS and Windows, with Neovim
+  unpacked outside PATH.
 
 ### Changed
 
@@ -61,6 +63,16 @@ Changes that need you to edit `lua/user/` are marked **BREAKING** and say what t
 
 ### Fixed
 
+- Install scripts: Neovim installed but not on PATH (e.g. the release tarball unpacked to
+  `/opt`, or installed with winget after the terminal was opened) was reported as missing.
+  They now look in the usual install folders, use what they find, and offer to add it to
+  PATH (`~/.bashrc`, `~/.zshrc`, fish config, or the Windows user PATH; `--yes` / `-Yes`
+  adds it without asking). An older nvim on PATH no longer hides a newer one.
+- `install.ps1` on Windows PowerShell 5.1: the plugin install step, and a config folder
+  that is a git repo without an `origin` remote, could stop the script with an error.
+- Install scripts without a terminal to ask on: the backup prompt now says to rerun with
+  `--yes` / `-Yes` instead of failing with an error. `install.sh --help` no longer prints
+  a line of code.
 - WSL, large repos on a Windows drive: opening a file and the explorer took seconds.
   - Tool lookups searched ~60 Windows PATH folders, ~100 ms each per missing tool.
   - The explorer started overlapping 30 s+ `git status --ignored` scans. On Windows
