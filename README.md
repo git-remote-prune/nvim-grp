@@ -1,6 +1,6 @@
 # Neovim config
 
-Opinionated, modular Neovim configuration written in Lua. Every concern has its own file,
+Opinionated, modular Neovim configuration. Every concern has its own file,
 so adding a plugin, language, theme, or macro never means editing unrelated code. Every
 default can be changed from your own gitignored `lua/user/` folder, so updates never conflict.
 
