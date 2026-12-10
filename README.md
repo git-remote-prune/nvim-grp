@@ -22,8 +22,8 @@ curl -fsSL https://raw.githubusercontent.com/git-remote-prune/nvim-grp/main/scri
 irm https://raw.githubusercontent.com/git-remote-prune/nvim-grp/main/scripts/install.ps1 | iex
 ```
 
-The script backs up an existing Neovim setup, clones the config, lists missing
-prerequisites with the command to install them, and installs the plugins. Then run `nvim`
+The script finds Neovim (also one that isn't on PATH yet, and offers to add it), backs up
+an existing Neovim setup, clones the config, lists missing prerequisites with the command to install them, and installs the plugins. Then run `nvim`
 and follow **[docs/00-first-steps.md](docs/00-first-steps.md)**: the first 10 minutes.
 To install by hand, or if you're switching from another config, see
 **[docs/02-install-and-sync.md](docs/02-install-and-sync.md)**.

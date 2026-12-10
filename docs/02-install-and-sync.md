@@ -2,8 +2,9 @@
 
 ## Quick install (recommended)
 
-The install script backs up an existing Neovim setup, clones the config to the right
-folder, tells you which prerequisites are missing (with the command to install them),
+The install script finds Neovim (also one that isn't on PATH yet, such as the release
+archive unpacked to `/opt`, and offers to add it to PATH), backs up an existing Neovim
+setup, clones the config to the right folder, tells you which prerequisites are missing (with the command to install them),
 and installs the plugins.
 
 Linux, macOS, WSL:
@@ -19,9 +20,9 @@ Windows (PowerShell):
 irm https://raw.githubusercontent.com/git-remote-prune/nvim-grp/main/scripts/install.ps1 | iex
 ```
 
-From a clone: `bash scripts/install.sh --help` or `scripts\install.ps1 -?`. Options:
-`--install-deps` / `-InstallDeps`, `--yes` / `-Yes` (don't ask before the backup),
-`--repo` / `-Repo` (your fork).
+From a clone: `bash scripts/install.sh --help` or `Get-Help scripts\install.ps1 -Detailed`.
+Options: `--install-deps` / `-InstallDeps`, `--yes` / `-Yes` (don't ask: back up an
+existing config, add Neovim to PATH), `--repo` / `-Repo` (your fork), `--no-plugins` / `-NoPlugins`.
 
 Then start `nvim`. The first start builds the syntax highlighting parsers (about a minute),
 and language tools install the first time you open a file of that language. Run
@@ -37,7 +38,7 @@ Install these once per machine. Only install the language toolchains you use.
 
 | Tool | Why | Install |
 |------|-----|---------|
-| Neovim **0.11+** | native LSP config API | https://github.com/neovim/neovim/releases |
+| Neovim **0.11+** | native LSP config API | https://neovim.io/doc/install/ (release archive: add its `bin` folder to PATH; the install script offers to) |
 | git | plugin install | your package manager |
 | ripgrep (`rg`) | live grep in Telescope | `apt install ripgrep` / `brew install ripgrep` / `winget install BurntSushi.ripgrep.MSVC` |
 | fd | fast file finding | `apt install fd-find` (binary is `fdfind`; symlink to `fd`) / `brew install fd` / `winget install sharkdp.fd` |
@@ -54,12 +55,12 @@ Install these once per machine. Only install the language toolchains you use.
 | Language | Toolchain | Notes |
 |---|---|---|
 | Go | https://go.dev/dl | Mason installs gopls, gofumpt, goimports, golangci-lint, delve |
-| Rust | https://rustup.rs | rustfmt comes with rustup; rust-analyzer comes from Mason. **Windows:** rustup's default `msvc` toolchain needs the Visual Studio C++ build tools to link. To avoid Visual Studio, use the GNU toolchain, which ships its own linker: `rustup default stable-x86_64-pc-windows-gnu` |
-| Java | JDK 17+ (set `JAVA_HOME`) | jdtls needs a JDK; Mason installs jdtls |
-| C# | .NET SDK | https://dotnet.microsoft.com/download; csharp-ls and csharpier come from Mason |
-| TypeScript / JavaScript | Node.js | prettier and eslint_d come from Mason |
+| Rust | https://rustup.rs | rustfmt comes with rustup; rust-analyzer and codelldb (debugger) come from Mason. **Windows:** rustup's default `msvc` toolchain needs the Visual Studio C++ build tools to link. To avoid Visual Studio, use the GNU toolchain, which ships its own linker: `rustup default stable-x86_64-pc-windows-gnu` |
+| Java | JDK 17+ (set `JAVA_HOME`) | jdtls needs a JDK; Mason installs jdtls, google-java-format, java-debug-adapter, java-test |
+| C# | .NET SDK | https://dotnet.microsoft.com/download; csharp-ls, csharpier and netcoredbg (debugger) come from Mason |
+| TypeScript / JavaScript | Node.js | typescript-language-server, prettier, eslint_d and js-debug-adapter come from Mason |
 | Zig | zig binary on PATH | zls must match your zig version |
-| SQL | none | sqls and sqlfluff come from Mason (needs Python for sqlfluff if Mason uses pip) |
+| SQL | Python 3 | sqls and sqlfluff come from Mason (sqlfluff is a Python package) |
 | Lua | none | lua-language-server and stylua come from Mason |
 
 ### Why the tree-sitter CLI and a C compiler?

@@ -24,6 +24,7 @@
 ├── docs/                       these guides
 ├── examples/user/              templates for lua/user/ (copy what you need)
 ├── tests/                      headless test suite (tests/run.sh) + fixture user layer
+├── scripts/                    install.sh (Linux, macOS, WSL), install.ps1 (Windows)
 ├── .github/                    CI, releases, weekly plugin updates (doc 12)
 ├── CHANGELOG.md
 │
@@ -33,7 +34,7 @@
 │   ├── tools.lua               Mason installs per language (on use), :LangInstall
 │   ├── health.lua              :checkhealth core
 │   ├── dap.lua                 helpers for language debug configs (background build)
-│   └── util.lua                merge (lists replace), discover, try_require
+│   └── util.lua                merge (lists replace), discover, try_require, cached exepath
 │
 ├── lua/config/                 core Neovim setup, NO plugins
 │   ├── options.lua             vim.opt settings, leader key

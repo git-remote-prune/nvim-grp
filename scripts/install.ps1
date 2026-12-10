@@ -1,26 +1,38 @@
-# Install this Neovim config on Windows (PowerShell 5.1+ or 7).
-#
-#   irm https://raw.githubusercontent.com/git-remote-prune/nvim-grp/main/scripts/install.ps1 | iex
-#   # or, from a clone:  powershell -ExecutionPolicy Bypass -File scripts\install.ps1 [options]
-#
-# What it does:
-#   1. checks Neovim (0.11+) and git; finds a Neovim that is not on PATH and offers to add it
-#   2. backs up an existing Neovim config, and its plugins/state, to *.bak-<date>
-#      (nothing is deleted; move the folders back to undo)
-#   3. clones this repo to %LOCALAPPDATA%\nvim
-#   4. lists missing prerequisites with the winget command that installs them
-#      (-InstallDeps runs it)
-#   5. installs the plugins
-# No Visual Studio needed: syntax highlighting parsers build with gcc (MinGW), and the
-# config points the tree-sitter CLI at it. The first `nvim` start installs the
-# tree-sitter CLI (if needed) and the parsers.
-#
-# Options:
-#   -Repo URL      repo to clone (default: the official repo)
-#   -Branch NAME   branch to clone (default: main)
-#   -InstallDeps   install missing prerequisites with winget
-#   -Yes           don't ask: back up an existing config, add Neovim to the user PATH
-#   -NoPlugins     skip the plugin install (done on first start instead)
+<#
+.SYNOPSIS
+Install this Neovim config on Windows (PowerShell 5.1+ or 7).
+
+.DESCRIPTION
+  irm https://raw.githubusercontent.com/git-remote-prune/nvim-grp/main/scripts/install.ps1 | iex
+  # or, from a clone:  powershell -ExecutionPolicy Bypass -File scripts\install.ps1 [options]
+
+What it does:
+  1. checks Neovim (0.11+) and git; finds a Neovim that is not on PATH and offers to add it
+  2. backs up an existing Neovim config, and its plugins/state, to *.bak-<date>
+     (nothing is deleted; move the folders back to undo)
+  3. clones this repo to %LOCALAPPDATA%\nvim
+  4. lists missing prerequisites with the winget command that installs them
+     (-InstallDeps runs it)
+  5. installs the plugins
+No Visual Studio needed: syntax highlighting parsers build with gcc (MinGW), and the
+config points the tree-sitter CLI at it. The first `nvim` start installs the
+tree-sitter CLI (if needed) and the parsers.
+
+.PARAMETER Repo
+Repo to clone (default: the official repo).
+
+.PARAMETER Branch
+Branch to clone (default: main).
+
+.PARAMETER InstallDeps
+Install missing prerequisites with winget.
+
+.PARAMETER Yes
+Don't ask: back up an existing config, add Neovim to the user PATH.
+
+.PARAMETER NoPlugins
+Skip the plugin install (done on first start instead).
+#>
 param(
   [string]$Repo = "https://github.com/git-remote-prune/nvim-grp.git",
   [string]$Branch = "main",

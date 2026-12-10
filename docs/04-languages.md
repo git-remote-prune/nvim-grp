@@ -64,7 +64,12 @@ A user file with a new name adds a new language. See doc 11.
 | `formatters` | `plugins/formatting.lua` (conform) | `{ "rustfmt" }` |
 | `linters` | `plugins/linting.lua` (nvim-lint) | `{ "eslint_d" }` |
 | `tools` | `core/tools.lua` (Mason, see doc 10) | `{ "rust-analyzer" }` |
+| `formatter_opts` | `plugins/formatting.lua` | `{ sqlfluff = { args = {...} } }` (conform overrides) |
+| `linter_opts` | `plugins/linting.lua` | `{ golangcilint = { ignore_exitcode = true } }` (nvim-lint overrides) |
 | `plugins` | `config/lazy.lua` | `{ { "x/y", ft = {...} } }` |
+| `setup` | FileType autocmd | `function(buf) ... end`, see *Custom setup per language* |
+| `dap` | `plugins/dap.lua` | `function() ... end`, see *Debugging per language* |
+| `format_on_save` | `plugins/formatting.lua` | `false`: never format this language on save (Markdown default) |
 | `linter_conditions` | `plugins/linting.lua` | `{ eslint_d = function(buf) return ... end }` |
 | `theme` | `core/themes.lua` | `"kanagawa-dragon"` (doc 05) |
 | `highlights` | `core/themes.lua` | `{ Normal = { bg = "#111111" } }` (doc 05) |

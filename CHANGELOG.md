@@ -7,6 +7,16 @@ Changes that need you to edit `lua/user/` are marked **BREAKING** and say what t
 
 ## [Unreleased]
 
+### Fixed
+
+- `install.ps1 -?` ran the installer instead of showing its help (docs/02 suggested it).
+  The options are now PowerShell help: `Get-Help scripts\install.ps1 -Detailed`.
+- Docs: adding a plugin (docs/03) and installing missing ones (docs/07) used `:Lazy sync`,
+  which also updates every other plugin past `lazy-lock.json`; now `:Lazy install`.
+  docs/07 no longer suggests `:checkhealth lint` (nvim-lint has none). docs/02 lists every
+  tool Mason installs per language and that SQL needs Python; docs/04 lists every language
+  key; the README, docs/01 and docs/02 describe the install scripts as they are now.
+
 ## [0.2.0] - 2026-12-10
 
 ### Added

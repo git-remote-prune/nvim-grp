@@ -6,7 +6,7 @@
 |---|---|
 | Update all plugins | `:Lazy update` |
 | Update to the lockfile versions (after pulling) | `:Lazy restore` |
-| Install missing plugins | `:Lazy sync` |
+| Install missing plugins | `:Lazy install` (`:Lazy sync` also updates them all) |
 | Remove unused plugins | `:Lazy clean` |
 | Update language tools | `:MasonUpdate`, then `:Mason` to update packages |
 | Check health | `:checkhealth` |
@@ -129,7 +129,7 @@ Run `:checkhealth core` first. It checks requirements, Mason tools, and the bina
 ```vim
 :ConformInfo   " formatter found for this filetype?
 :checkhealth conform
-:checkhealth lint
+:lua print(vim.inspect(require('lint').linters_by_ft))   " linters per filetype
 ```
 
 ### Treesitter highlighting missing

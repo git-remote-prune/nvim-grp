@@ -28,7 +28,8 @@ return {
 }
 ```
 
-3. Start Neovim and run `:Lazy sync`.
+3. Start Neovim and run `:Lazy install` (installs only what's missing; `:Lazy sync` would
+   also update every other plugin past `lazy-lock.json`).
 4. Commit `lua/plugins/<file>.lua` **and** `lazy-lock.json`.
 
 ## Choosing options
