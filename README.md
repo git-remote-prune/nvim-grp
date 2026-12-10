@@ -65,3 +65,7 @@ across updates, so your customizations keep working.
 | [10 Mason](docs/10-mason.md) | Installing or troubleshooting language tools |
 | [11 Customizing](docs/11-customizing.md) | Personal settings, overrides, extra plugins (`lua/user/`) |
 | [12 Development](docs/12-development.md) | Tests, CI, releases, plugin updates |
+
+## License
+
+[MIT](LICENSE)

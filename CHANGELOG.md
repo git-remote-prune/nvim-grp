@@ -7,6 +7,10 @@ Changes that need you to edit `lua/user/` are marked **BREAKING** and say what t
 
 ## [Unreleased]
 
+### Added
+
+- MIT license (`LICENSE`).
+
 ### Fixed
 
 - `install.ps1 -?` ran the installer instead of showing its help (docs/02 suggested it).
@@ -126,7 +130,7 @@ Changes that need you to edit `lua/user/` are marked **BREAKING** and say what t
   Running the `.dll` failed for self-contained apps (WinUI, or any project with a
   `RuntimeIdentifier`). The working directory is now the program's folder.
 
-## [0.1.0] - 2026-12-05
+## 0.1.0 - 2026-12-05
 
 First release (not tagged; tagged releases start at 0.2.0).
 
@@ -166,3 +170,6 @@ First release (not tagged; tagged releases start at 0.2.0).
 - eslint_d errors in projects without an ESLint config.
 - jdtls workspace collisions between projects with the same folder name.
 - Catppuccin picking the wrong flavour after switching from a light theme.
+
+[Unreleased]: https://github.com/git-remote-prune/nvim-grp/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/git-remote-prune/nvim-grp/releases/tag/v0.2.0
