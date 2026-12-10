@@ -7,6 +7,8 @@ Changes that need you to edit `lua/user/` are marked **BREAKING** and say what t
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-10
+
 ### Added
 
 - docs/11: *What stays stable*, the user layer's public interface (settings keys, language
@@ -116,7 +118,7 @@ Changes that need you to edit `lua/user/` are marked **BREAKING** and say what t
 
 ## [0.1.0] - 2026-12-05
 
-First release.
+First release (not tagged; tagged releases start at 0.2.0).
 
 ### Added
 
