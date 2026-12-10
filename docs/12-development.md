@@ -15,15 +15,20 @@ and on a hang (4-minute watchdog).
 What it covers:
 
 - Startup with no Lua errors.
-- The settings merge and typo reporting.
+- The settings merge and typo reporting. Renamed settings and language keys keep working
+  and are reported.
 - Languages: `enabled`/`extra`/`disabled`, user overrides, user-only languages, invalid files,
-  and that every built-in file is valid.
+  unknown keys, and that every built-in file is valid and uses only documented keys.
+- The `examples/user/` templates are valid against the current interface.
+- Every linter and formatter name in every language exists in nvim-lint / conform, and
+  linter conditions filter as expected.
 - Themes: every shipped theme and variant applies with the right `background`. Per-language
   switching and per-window highlights.
 - Opening a file of **every** built-in language without errors. Adding a language without a
   sample extension in `tests/run.lua` fails the suite.
 - Servers enabled only when installed, user plugin overrides, commands, `:checkhealth core`,
-  and the async debug build helper.
+  cached program lookups (`util.executable`), and the debug helpers (async build, Rust
+  binary picking).
 
 Not covered (needs real toolchains): actual LSP sessions, formatting output, debug sessions.
 Check those by hand when you change a language, using `:checkhealth core` on a machine with the tools.
@@ -43,11 +48,23 @@ On every push to `main` and every pull request:
 | Job | Does |
 |---|---|
 | stylua | `stylua --check .` |
+| install scripts | `shellcheck` on `scripts/install.sh`; `scripts/install.ps1` must parse |
+| install | runs both install scripts for real on Ubuntu, macOS and Windows (see below) |
 | test | `tests/run.sh` on Ubuntu, macOS, Windows (Neovim stable), plus Ubuntu nightly (allowed to fail: an early warning) |
 
-The repo is checked out as `$XDG_CONFIG_HOME/nvim` with separate data/state/cache folders,
-so CI starts the config exactly as a new user would. Plugins come from `lazy-lock.json` and
-are cached between runs.
+For **test**, the repo is checked out as `$XDG_CONFIG_HOME/nvim` with separate
+data/state/cache folders, so CI starts the config exactly as a new user would. Plugins come
+from `lazy-lock.json` and are cached between runs.
+
+**install** unpacks the Neovim release archive outside PATH (`/opt` on Linux, the home
+folder on macOS, `C:\nvim-win64` on Windows), then runs the install script twice with
+`--yes` / `-Yes`, cloning the commit under test into a fresh home or `%LOCALAPPDATA%`. It
+fails unless the script found Neovim, added it to PATH exactly once (`~/.bashrc` on Linux,
+`~/.zshrc` on macOS, the user PATH on Windows) and installed the plugins. The scripts run
+with `/bin/bash` (bash 3.2 on macOS) and Windows PowerShell 5.1, which most users have.
+Runners are thrown away after each run, so the job can change PATH and the registry.
+Locally, run an install script only with a throwaway `HOME` (or `LOCALAPPDATA`), since it
+moves an existing config aside, and without `-Yes` on Windows, which writes your user PATH.
 
 ## Weekly plugin updates (`update-plugins.yml`)
 
